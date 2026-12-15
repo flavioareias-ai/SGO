@@ -3356,6 +3356,54 @@ window.SGO_NOTAS={ key:NK, flush:saveNow, has:anyContent, reset(){ N={v:1,open:f
 
 </script>
 <script>
+/* ===== BARRA DE GUIAS NO TOPO: 5 guias de comando à esquerda, restantes à direita ===== */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const SHORT={estrutural:'Estruturais',resgate:'Difícil Acesso',acidente:'Acidentes',nrbq:'Mat. Perigosas',florestal:'Florestais'};
+const css=document.createElement('style'); css.textContent=`
+.guide-switch,.save-pill{display:none !important}
+.gbar{display:flex;align-items:stretch;gap:8px;width:100%;min-width:0}
+.gbar-l{display:flex;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px 0}
+.gbar-l::-webkit-scrollbar{display:none}
+.gbar-r{display:flex;gap:6px;flex:none;padding-left:8px;border-left:2px solid rgba(255,255,255,.35)}
+.gchip{flex:none;display:flex;align-items:center;gap:7px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#E8ECF1;border-radius:12px;padding:9px 11px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;line-height:1.1}
+.gchip .gd{width:10px;height:10px;border-radius:50%;flex:none;background:var(--gc,#fff);box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+.gchip.ctx{border-color:rgba(255,255,255,.75)}
+.gchip.on{background:var(--gc,#fff);border-color:#fff;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.gchip.on .gd{background:#fff;box-shadow:none}
+.gchip.alt{--gc:#8A6D00} .gchip.alt.q{--gc:#274A7C}
+@media(min-width:700px){.gchip{padding:9px 9px;gap:6px}}
+@media(min-width:1000px){.gchip{font-size:15px;padding:11px 15px}}
+`; document.head.appendChild(css);
+const row=document.querySelector('.guide-switch-row'); row.style.display='block';
+const bar=document.createElement('div'); bar.className='gbar'; row.appendChild(bar);
+const L=document.createElement('div'); L.className='gbar-l'; const R=document.createElement('div'); R.className='gbar-r'; bar.append(L,R);
+const chips={};
+GUIDES.forEach(g=>{
+  const b=document.createElement('button'); b.type='button'; b.className='gchip'; b.style.setProperty('--gc',g.color); b.title=g.name;
+  b.innerHTML=`<span class="gd"></span>${SHORT[g.id]||g.name}`;
+  b.onclick=()=>{ currentMode='guide'; currentGuide=g.id; renderAll(); closeSheets(); window.scrollTo({top:0}); };
+  L.appendChild(b); chips[g.id]=b;
+});
+const mkR=(key,label,cls,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className='gchip alt '+cls; b.textContent=label; b.onclick=fn; R.appendChild(b); chips[key]=b; };
+mkR('quadros','🗂 Quadros','q',()=>{ $('navQuadros').click(); });
+mkR('notas','📓 Notas','n',()=>{ const c=document.querySelector('.npick'); if(c) c.click(); });
+const _ra=renderAll;
+renderAll=function(){
+  _ra();
+  GUIDES.forEach(g=>{ const c=chips[g.id]; c.classList.toggle('on',currentMode==='guide'&&currentGuide===g.id); c.classList.toggle('ctx',(currentMode==='relatorio'||currentMode==='vitimas')&&currentGuide===g.id); });
+  chips.quadros.classList.toggle('on',currentMode==='quadros'); chips.notas.classList.toggle('on',currentMode==='notas');
+  const a=L.querySelector('.on')||L.querySelector('.ctx');
+  if(!a) L.scrollTo({left:0});
+  if(a){ const x=a.offsetLeft-L.offsetLeft-(L.clientWidth-a.offsetWidth)/2; L.scrollTo({left:Math.max(0,x),behavior:'auto'}); }
+  try{ setTopbarVar(); }catch(e){}
+};
+renderAll();
+})();
+
+</script>
+<script>
 /* ===== OCORRÊNCIA: gravação ao segundo, terminar + arquivo PDF, limpeza só com autorização ===== */
 (function(){
 'use strict';
