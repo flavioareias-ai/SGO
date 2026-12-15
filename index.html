@@ -601,8 +601,8 @@ table.datatable .rownum{font-weight:800; color:var(--ink-soft); background:#F7F5
           <div class="cell tcell" style="flex:2;"><label>Estou em (local / via / km / descrição)</label><input type="text" id="f_estouem" placeholder="Ex: EN10, km 5, sentido Lisboa"></div>
         </div>
         <div class="row">
-          <div class="cell tcell"><label>Coord. N</label><input type="text" id="f_coordN" placeholder="N ___°___'___"></div>
-          <div class="cell tcell"><label>Coord. W</label><input type="text" id="f_coordW" placeholder="W ___°___'___"></div>
+          <div class="cell tcell"><label>Coord. N · WGS84</label><input type="text" id="f_coordN" placeholder="N ___°___'___"></div>
+          <div class="cell tcell"><label>Coord. W · WGS84</label><input type="text" id="f_coordW" placeholder="W ___°___'___"></div>
         </div>
         <div class="row">
           <button class="actionbtn primary" id="btnGPS" style="width:100%;">📍 Obter localização GPS</button>
@@ -1349,7 +1349,7 @@ const GUIDES = [
       [{k:'toggleText',id:'r_outro2',label:'Outro'}],
     ]},
     {tab:'AÉREO', cls:'c-air', title:'Acionamento de Meio Aéreo (se aplicável)', rows:[
-      [{k:'text',id:'r_air_coordN',label:'Coord. entrega N'},{k:'text',id:'r_air_coordW',label:'Coord. entrega W'}],
+      [{k:'text',id:'r_air_coordN',label:'Coord. entrega N (WGS84)'},{k:'text',id:'r_air_coordW',label:'Coord. entrega W (WGS84)'}],
       [{k:'text',id:'r_air_local',label:'Identificação local'},{k:'text',id:'r_air_alt',label:'Altitude (m)'}],
       [{k:'toggle',id:'r_air_facho',label:'Sinalizado: Facho luminoso'},{k:'toggle',id:'r_air_fumo',label:'Sinalizado: Facho de fumo'}],
       [{k:'toggle',id:'r_air_pó',label:'Obstáculos: Pó'},{k:'toggle',id:'r_air_linhas',label:'Obstáculos: Linhas elétricas'}],
@@ -1859,7 +1859,7 @@ function buildReportTexts(){
 }
 function refreshReportAuto(){
   const g=GUIDES.find(x=>x.id===currentGuide); const secs=collectGuide(currentGuide); const tl=timeline(secs);
-  const rows=[['Ocorrência n.º',val('f_ocorr')||'—'],['Tipo',g.name],['Data',dataPt()],['Local',[val('f_estouem'),val('f_freguesia'),val('f_concelho')].filter(Boolean).join(', ')||'—'],['Coordenadas',[val('f_coordN'),val('f_coordW')].filter(Boolean).join('  ')||'—'],['Vítimas',vitSentence().replace('Vítimas: ','')],['Meios no TO',String(meiosData().length)],['COS',val('f_cosnome')||'—']];
+  const rows=[['Ocorrência n.º',val('f_ocorr')||'—'],['Tipo',g.name],['Data',dataPt()],['Local',[val('f_estouem'),val('f_freguesia'),val('f_concelho')].filter(Boolean).join(', ')||'—'],['Coordenadas WGS84',[val('f_coordN'),val('f_coordW')].filter(Boolean).join('  ')||'—'],['Vítimas',vitSentence().replace('Vítimas: ','')],['Meios no TO',String(meiosData().length)],['COS',val('f_cosnome')||'—']];
   let h='<div class="kv">'+rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')+'</div>';
   if(tl.length) h+='<div class="tl">'+tl.map(x=>`<div><b>${x.time}</b> ${x.label}</div>`).join('')+'</div>';
   document.getElementById('reportAuto').innerHTML=h;
@@ -2023,7 +2023,7 @@ async function fillFromCoords(latitude, longitude, precisionLabel){
   document.getElementById('f_coordN').value = toDMS(latitude, true);
   document.getElementById('f_coordW').value = toDMS(longitude, false);
   const hint = document.getElementById('gpsHint');
-  hint.textContent = precisionLabel + ' — a identificar morada…';
+  hint.textContent = precisionLabel + ' · WGS84 ' + latitude.toFixed(6) + ', ' + longitude.toFixed(6) + ' — a identificar morada…';
   try{
     const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&addressdetails=1&zoom=18&accept-language=pt`);
     const j = await r.json();
@@ -2277,7 +2277,7 @@ function guideDoc(){
   const E=TABCOL.ESTOU;
   blocks.push(B(`<div class="g-sec"><div class="g-side" style="background:${E[0]};color:${E[1]}">ESTOU</div><div class="g-rows">
     <div class="g-estou-line"><div class="l">Estou em :</div><div class="v">${esc(val('f_estouem'))}</div></div>
-    <div class="g-estou-line"><div class="l">Coord. SIRESP</div><div class="v">${esc(coord('N',val('f_coordN')))}<br>${esc(coord('W',val('f_coordW')))}</div><div class="l">Freguesia<br>Município</div><div class="v">${esc(val('f_freguesia'))}<br>${esc(val('f_concelho'))}</div></div>
+    <div class="g-estou-line"><div class="l">Coord. SIRESP<br>WGS84</div><div class="v">${esc(coord('N',val('f_coordN')))}<br>${esc(coord('W',val('f_coordW')))}</div><div class="l">Freguesia<br>Município</div><div class="v">${esc(val('f_freguesia'))}<br>${esc(val('f_concelho'))}</div></div>
   </div></div>`));
   let lastTab='ESTOU';
   secs.forEach(sec=>{
@@ -2313,7 +2313,7 @@ function reportDoc(){
   const kv=(k,v)=>`<div class="r-kv"><div class="k">${esc(k)}</div><div class="v">${esc(v||'—')}</div></div>`;
   const blocks=[];
   blocks.push(B(`<div class="r-head"><img src="${badgeSrc()}"><div><div class="t1">Relatório da Ocorrência</div><div class="t2">Companhia de Sapadores Bombeiros de Santarém</div></div></div>`));
-  blocks.push(B([kv('Ocorrência n.º',val('f_ocorr')),kv('Tipo',g.name),kv('Data',dataPt()),kv('Hora (ponto de situação)',val('f_hrposit')),kv('Local',val('f_estouem')),kv('Freguesia / Concelho',[val('f_freguesia'),val('f_concelho')].filter(Boolean).join(' / ')),kv('Coordenadas',[val('f_coordN'),val('f_coordW')].filter(Boolean).join('   ')),kv('Canal de manobra',val('f_canal')),kv('Hora de fim',val('rp_fim'))].join('')));
+  blocks.push(B([kv('Ocorrência n.º',val('f_ocorr')),kv('Tipo',g.name),kv('Data',dataPt()),kv('Hora (ponto de situação)',val('f_hrposit')),kv('Local',val('f_estouem')),kv('Freguesia / Concelho',[val('f_freguesia'),val('f_concelho')].filter(Boolean).join(' / ')),kv('Coordenadas WGS84',[val('f_coordN'),val('f_coordW')].filter(Boolean).join('   ')),kv('Canal de manobra',val('f_canal')),kv('Hora de fim',val('rp_fim'))].join('')));
   const tl=timeline(secs);
   if(tl.length){
     blocks.push(B('<div class="r-h">Cronologia</div>',{keep:true}));
@@ -2642,7 +2642,7 @@ function mkSetor(name,i){
         f('t_veic','Veículos (total)',{kind:'calc',fn:s=>grpTot(s,'g',6,7).veic}), f('t_oper','Operacionais (total)',{kind:'calc',fn:s=>grpTot(s,'g',6,7).oper}) ]},
       {type:'fields',t:'Missão',cols:1,items:[ f('missao','Missão do setor',{kind:'ta'}) ]},
       {type:'groups',t:'Equipas / Grupos do setor',k:'g',n:6,rows:7},
-      {type:'fields',t:'LRT — Local de Reforço Tático',cols:3,items:[ f('lrt_local','Local',{span:2}), f('lrt_coords','Coordenadas SIRESP',{kind:'coords'}), f('lrt_resp','Responsável'), f('lrt_cont','Contacto') ]}
+      {type:'fields',t:'LRT — Local de Reforço Tático',cols:3,items:[ f('lrt_local','Local',{span:2}), f('lrt_coords','Coordenadas SIRESP (WGS84)',{kind:'coords'}), f('lrt_resp','Responsável'), f('lrt_cont','Contacto') ]}
     ]};
 }
 function grpTot(s,k,n,rows){ let veic=0,oper=0; const v=(s&&s.v)||{};
@@ -2658,11 +2658,11 @@ const QUADROS=[
    {type:'checks',t:'Acessos',items:[ f('ac_bons','Bons'), f('ac_dif','Difíceis'), f('ac_sem','Sem acessos'), f('ac_asf','Est. asfaltada'), f('ac_estr','Estradões'), f('ac_tt','Todo-o-terreno') ]},
    {type:'checks',t:'Pontos sensíveis',items:[ f('ps_hab','Habitações'), f('ps_ind','Indústria'), f('ps_com','Comércio'), f('ps_out','Outros') ],extra:f('ps_outtxt','Outros (qual?)')},
    {type:'table',k:'missoes',t:'Missões / Ações',rows:4,addLabel:'+ Missão',cols:[ c('acao','Missão / Ação',{kind:'ta',w:2}), c('local','Local',{w:1.3}), c('meios','Meios',{kind:'ta',w:2}), c('ini','Início ação',{kind:'dt',w:1.5}), c('val','Válido até',{kind:'dt',w:1.5}), c('res','Resultado',{kind:'sel',opts:['Atingido','Não atingido'],w:1.2}), c('res_h','Hora',{kind:'time',w:1}) ]},
-   {type:'fields',t:'Local de reforço tático',cols:3,items:[ f('ref_local','Local',{span:1}), f('ref_coords','Coordenadas',{kind:'coords'}), f('ref_meios','Meios',{kind:'ta'}) ]},
-   {type:'table',k:'abast',t:'Locais de reabastecimento do setor',rows:2,addLabel:'+ Local',cols:[ c('local','Local',{w:2}), c('coords','Coordenadas',{w:2}), c('tipo','Tipo',{w:1}), c('cond','Cond. abastec.',{w:1}) ]}
+   {type:'fields',t:'Local de reforço tático',cols:3,items:[ f('ref_local','Local',{span:1}), f('ref_coords','Coordenadas (WGS84)',{kind:'coords'}), f('ref_meios','Meios',{kind:'ta'}) ]},
+   {type:'table',k:'abast',t:'Locais de reabastecimento do setor',rows:2,addLabel:'+ Local',cols:[ c('local','Local',{w:2}), c('coords','Coord. WGS84',{w:2}), c('tipo','Tipo',{w:1}), c('cond','Cond. abastec.',{w:1}) ]}
  ]},
  {id:'ponto_transito',title:'Ponto de Trânsito',sub:'Mapa de controlo de ponto de trânsito',icon:'🚦',color:'#B00020',model:'SGO · Mapa de Ponto de Trânsito',resp:'Célula de Logística',land:true,sections:[
-   {type:'fields',t:'Local',cols:3,items:[ f('ocorr','Ocorrência Nº',{auto:'ocorr'}), f('local','Local do ponto de trânsito',{span:1}), f('coords','Coordenadas',{kind:'coords'}) ]},
+   {type:'fields',t:'Local',cols:3,items:[ f('ocorr','Ocorrência Nº',{auto:'ocorr'}), f('local','Local do ponto de trânsito',{span:1}), f('coords','Coordenadas (WGS84)',{kind:'coords'}) ]},
    {type:'table',k:'mov',t:'Registo de entradas e saídas',rows:12,addLabel:'+ Linha',cols:[ c('ent','GDH entrada',{kind:'dt',w:1.6}), c('desig','Designação',{w:1.4}), c('meio','Meio técnico',{w:1.4}), c('op','Op.',{kind:'num',w:.7}), c('missao','Missão',{w:2}), c('sai','GDH saída',{kind:'dt',w:1.6}), c('obs','Obs.',{w:1.6}) ],totals:{op:'sum'}}
  ]},
  {id:'meios_logistica',title:'Quadro de Meios e Logística',sub:'Célula de Logística',icon:'🚒',color:'#0A1CF0',model:'Modelo SGO L00',resp:'Célula de Logística',land:true,sections:[
@@ -2679,8 +2679,8 @@ const QUADROS=[
  ]},
  {id:'quadro_geral',title:'Quadro Geral da Operação',sub:'Organização, PCO, entidades e equipamento',icon:'🗂️',color:'#D50000',model:'Modelo SGO · Fase II',resp:'Célula de Operações',land:false,sections:[
    {type:'fields',t:'Ocorrência',cols:3,items:[ f('ocorr','Nr. Ocorrência',{auto:'ocorr'}), f('inicio','Início',{kind:'dt'}), f('local','Local',{auto:'local'}), f('freg','Freguesia',{auto:'freg'}), f('conc','Concelho',{auto:'conc'}) ]},
-   {type:'fields',t:'Localização do Posto de Comando',cols:3,items:[ f('pc_local','Local'), f('pc_freg','Freguesia'), f('pc_conc','Concelho'), f('pc_coords','Coordenadas',{kind:'coords'}) ]},
-   {type:'fields',t:'Área de Reservas e Ponto de Trânsito',cols:2,items:[ f('ar_local','Área de reservas — local'), f('ar_coords','Área de reservas — coordenadas',{kind:'coords'}), f('pt_local','Ponto de trânsito — local'), f('pt_coords','Ponto de trânsito — coordenadas',{kind:'coords'}) ]},
+   {type:'fields',t:'Localização do Posto de Comando',cols:3,items:[ f('pc_local','Local'), f('pc_freg','Freguesia'), f('pc_conc','Concelho'), f('pc_coords','Coordenadas (WGS84)',{kind:'coords'}) ]},
+   {type:'fields',t:'Área de Reservas e Ponto de Trânsito',cols:2,items:[ f('ar_local','Área de reservas — local'), f('ar_coords','Área de reservas — coordenadas (WGS84)',{kind:'coords'}), f('pt_local','Ponto de trânsito — local'), f('pt_coords','Ponto de trânsito — coordenadas (WGS84)',{kind:'coords'}) ]},
    {type:'table',k:'org',t:'Organização (comando e setores)',rows:11,addLabel:'+ Linha',init:[{fn:'COS'},{fn:'OPERAÇÕES'},{fn:'ALFA'},{fn:'BRAVO'},{fn:'CHARLIE'},{fn:'DELTA'},{fn:'ECHO'},{fn:'FOXTROT'},{fn:'MEIOS AÉREOS'},{fn:'F. AERONÁUTICA'},{fn:'No PCO'}],
      cols:[ c('fn','Função / Setor',{w:1.4}), c('nome','Nome / Responsável',{w:2}), c('rob','ROB',{w:.9}), c('siresp','Siresp',{w:.9}), c('veic','Veículos',{kind:'num',w:.8}), c('oper','Operac.',{kind:'num',w:.8}), c('obs','Obs.',{w:1.4}) ],totals:{veic:'sum',oper:'sum'}},
    {type:'table',k:'contactos',t:'Contactos',rows:4,addLabel:'+ Contacto',cols:[ c('ent','Entidade'), c('nome','Nome'), c('func','Função'), c('cont','Contacto') ]},
@@ -2695,7 +2695,7 @@ const QUADROS=[
  ]},
  {id:'pea',title:'Plano Estratégico de Ação',sub:'Células de Planeamento, Operações e Logística',icon:'📐',color:'#1F2A44',model:'Plano Estratégico de Ação',resp:'COS · carácter RESERVADO',land:false,sections:[
    {type:'fields',t:'Cabeçalho do PEA',cols:3,items:[ f('pea_n','PEA n.º'), f('ocorr','Ocorrência nº',{auto:'ocorr'}), f('classif','Classificação'), f('elab','Elaborado (GDH)',{kind:'dt'}), f('valido','Válido até (GDH)',{kind:'dt'}), f('subst','Substitui o PEA Nº'),
-     f('cos','Nome do COS',{auto:'cos'}), f('pco_fase','PCO — Fase'), f('pco_local','PCO — Local'), f('pco_coords','Coordenadas',{kind:'coords'}) ]},
+     f('cos','Nome do COS',{auto:'cos'}), f('pco_fase','PCO — Fase'), f('pco_local','PCO — Local'), f('pco_coords','Coordenadas (WGS84)',{kind:'coords'}) ]},
    {type:'fields',t:'Célula de Planeamento',cols:2,items:[ f('situacao','Situação (ponto de situação à hora de elaboração do PEA)',{kind:'ta',span:2}), f('analise','Análise das ZS e ZA (características gerais e particulares)',{kind:'ta',span:2}), f('prev','Previsão (evolução do incidente, meteorologia e perigos previstos)',{kind:'ta',span:2}), f('prev_elab','Elaborada (GDH)',{kind:'dt'}), f('prev_val','Válida até (GDH)',{kind:'dt'}) ]},
    {type:'fields',t:'Célula de Operações',cols:2,items:[ f('org','Organização do TO (limites da ZS e ZA e setores ativados)',{kind:'ta',span:2}), f('obj','Objetivo (efeito desejado e tempo limite)',{kind:'ta',span:2}), f('miss_a','Missão atribuída a:'), f('miss_ate','Até (GDH)',{kind:'dt'}), f('decisiva','Ação decisiva',{kind:'ta',span:2}) ]},
    {type:'table',k:'moldagem',t:'Missões — ações de moldagem',rows:5,addLabel:'+ Ação',init:[{tipo:'Ação de moldagem'},{tipo:'Ação de moldagem'},{tipo:'Ação de moldagem'},{tipo:'Ação de moldagem'},{tipo:'Ação de moldagem'}],cols:[ c('tipo','Tipo',{w:1.3}), c('miss','Missão / a quem',{kind:'ta',w:3}), c('ate','Até (GDH)',{kind:'dt',w:1.4}) ]},
@@ -2726,7 +2726,7 @@ const QUADROS=[
  mkSetor('ALFA',0),mkSetor('BRAVO',1),mkSetor('CHARLIE',2),mkSetor('DELTA',3),mkSetor('ECHO',4),mkSetor('FOXTROT',5),
  {id:'cos',title:'Quadro do COS',sub:'Organização do comando, PCO e ligação',icon:'⭐',color:'#D50000',model:'Modelo SGO OP 01 / OP 1A',resp:'COS',land:false,sections:[
    {type:'fields',t:'Ocorrência',cols:3,items:[ f('ocorr','Nr. Ocorrência',{auto:'ocorr'}), f('inicio','Início',{kind:'dt'}), f('classif','Classificação'), f('local','Local',{auto:'local'}), f('freg','Freguesia',{auto:'freg'}), f('conc','Concelho',{auto:'conc'}) ]},
-   {type:'fields',t:'COS e localização do PCO',cols:2,items:[ f('cos','COS (categoria e nome)',{auto:'cos'}), f('cos_cont','Contacto'), f('pco_coords','PCO — coordenadas WGS84',{kind:'coords'}) ]},
+   {type:'fields',t:'COS e localização do PCO',cols:2,items:[ f('cos','COS (categoria e nome)',{auto:'cos'}), f('cos_cont','Contacto'), f('pco_coords','PCO — coordenadas (WGS84)',{kind:'coords'}) ]},
    {type:'table',k:'org',t:'Organização do comando',rows:12,addLabel:'+ Linha',init:[{fn:'Oficial de Segurança'},{fn:'Oficial de Ligação'},{fn:'Oficial de Rel. Públicas'},{fn:'Oficial de Logística'},{fn:'Oficial de Operações'},{fn:'Oficial de Planeamento'},{fn:'Núcleo de Meios e Recursos'},{fn:'Oficial Operações Aéreas'},{fn:'Núcleo de Antecipação'},{fn:'Núcleo de CSI'},{fn:'COPAR'},{fn:'Núcleo de Informações'}],cols:[ c('fn','Função',{w:2}), c('nome','Nome',{w:2}), c('cont','Contacto',{w:1.3}) ]},
    {type:'table',k:'lig',t:'Ligação',rows:3,addLabel:'+ Entidade',cols:[ c('ent','Entidade'), c('nome','Nome'), c('func','Função'), c('cont','Contacto') ]},
    {type:'table',k:'esp',t:'Núcleo de especialistas',rows:3,addLabel:'+ Especialista',cols:[ c('nome','Nome'), c('esp','Especialidade'), c('ent','Entidade'), c('cont','Contacto') ]},
@@ -3125,7 +3125,7 @@ function renderLeitura(body){
   const kv=(k,v)=>`<div><span>${esc(k)}</span><b>${esc(v||'—')}</b></div>`;
   let h=`<div class="rv-card"><div class="rv-head">${kv('Hr Posit',val('f_hrposit'))}${kv('Ocorrência Nº',val('f_ocorr'))}${kv('Canal de manobra',val('f_canal'))}${kv('Tipo',g.name)}</div></div>`;
   const E_=TABCOL.ESTOU;
-  h+=`<div class="rv-tab" style="background:${E_[0]};color:${E_[1]}">ESTOU</div><div class="rv-card"><div class="rv-head" style="grid-template-columns:1fr">${kv('Estou em',val('f_estouem'))}${kv('Freguesia / Concelho',[val('f_freguesia'),val('f_concelho')].filter(Boolean).join(' / '))}${kv('Coordenadas SIRESP',(val('f_coordN')||val('f_coordW'))?[coord('N',val('f_coordN')),coord('W',val('f_coordW'))].join('   '):'')}</div></div>`;
+  h+=`<div class="rv-tab" style="background:${E_[0]};color:${E_[1]}">ESTOU</div><div class="rv-card"><div class="rv-head" style="grid-template-columns:1fr">${kv('Estou em',val('f_estouem'))}${kv('Freguesia / Concelho',[val('f_freguesia'),val('f_concelho')].filter(Boolean).join(' / '))}${kv('Coordenadas SIRESP (WGS84)',(val('f_coordN')||val('f_coordW'))?[coord('N',val('f_coordN')),coord('W',val('f_coordW'))].join('   '):'')}</div></div>`;
   let lastTab='ESTOU', any=false;
   secs.forEach(sec=>{
     const parts=sec.items.map(itemPhrase).filter(Boolean); if(!parts.length) return; any=true;
