@@ -2801,14 +2801,14 @@ const QUADROS=[
    {type:'table',k:'eras',t:'ERAS',rows:2,init:[{eras:'ERAS 1'},{eras:'ERAS 2'}],cols:[ c('eras','ERAS',{w:.8}), c('resp','Responsável',{w:1.6}), c('vei','Veículo',{w:1.2}) ]}
  ]},
  {id:'cobrancas',title:'Serviço Sujeito a Cobrança',sub:'Dados da ocorrência para cobrança',icon:'🧾',color:'#1F4E8C',model:'Ficha de cobrança',resp:'Chefe de Equipa',land:false,sections:[
-   {type:'fields',t:'Dados de ocorrência relativa a',cols:4,items:[ f('ocorr','Oc. Nº',{auto:'ocorr'}), f('data','Data',{kind:'date',auto:'hoje'}), f('hsaida','Hora de saída',{kind:'time'}), f('hcheg','Hora de chegada',{kind:'time'}), f('viatura','Viatura(s)',{span:2}), f('local','Local',{auto:'local',span:2}) ]},
+   {type:'fields',t:'Dados de ocorrência relativa a',cols:4,items:[ f('ocorr','Oc. Nº',{auto:'ocorr'}), f('data','Data',{kind:'date',auto:'hoje'}), f('viatura','Viatura(s)',{span:2}), f('hsaida','Hora de saída do quartel',{kind:'time'}), f('hcheg','Hora de chegada ao local',{kind:'time'}), f('hsaidaloc','Hora de saída do local',{kind:'time'}), f('henc','Hora de encerramento da ocorrência',{kind:'time'}), f('local','Local',{auto:'local',span:4}) ]},
    {type:'actions',items:[ {l:'🚒 Usar os meios do TO como viaturas',fn:'cobMeios'} ]},
    {type:'checks',t:'Motivo da cobrança',items:[ f('m_porta','Abertura de porta sem socorro'), f('m_limp','Limpeza de pavimento'), f('m_agua','Enchimento de água'), f('m_esgot','Esgotamento / bombagem de água'), f('m_vespas','Remoção de ninho de vespas / insetos'), f('m_arvore','Corte / remoção de árvore'), f('m_animal','Remoção / captura de animal'), f('m_alarme','Falso alarme') ],extra:{k:'motivo_o',l:'Outro motivo'}},
    {type:'fields',t:'Dados do requerente',cols:3,items:[ f('nome','Nome',{span:3}), f('morada','Morada',{span:3}), f('cp','Código postal'), f('tel','Telefone'), f('nif','NIF'), f('bi','BI / CC nº'), f('bival','Validade do BI / CC',{kind:'date'}) ]},
    {type:'table',k:'mat',t:'Material utilizado',rows:2,addLabel:'+ Material',cols:[ c('mat','Material / serviço',{w:3}), c('qtd','Quantidade',{w:1}) ]},
    {type:'fields',t:'Intervenção',cols:2,items:[ f('autoridade','Autoridade presente'), f('qbomb','Quant. bombeiros',{kind:'num'}), f('obs','Observações',{kind:'ta',span:2}) ]},
    {type:'fields',t:'Chefe de equipa',cols:3,items:[ f('chefe_nome','Nome'), f('chefe_num','Nº'), f('chefe_posto','Posto') ]},
-   {type:'sigs',t:'Assinaturas',items:[ {k:'sig_chefe',l:'Chefe de Equipa'}, {k:'sig_req',l:'Requerente (quem pede o serviço)'} ]}
+   {type:'sigs',t:'Assinaturas',items:[ {k:'sig_chefe',l:'Chefe de Equipa'}, {k:'sig_req',l:'Requerente (quem pede o serviço)',big:true} ]}
  ]},
  {id:'cae',title:'CAE — Controlo ARICA e Equipamentos',sub:'Incêndios urbanos · registo de equipas',icon:'🧯',color:'#0E2240',model:'Registo CAE',resp:'Comandante das Operações',land:true,inGuide:'estrutural',sections:[
    {type:'fields',t:'Ocorrência',cols:3,items:[ f('desig','Designação da Ocorrência',{auto:'local'}), f('num','N.º',{auto:'ocorr'}), f('cmdt','Comandante das Operações',{auto:'cos'}) ]},
@@ -2923,7 +2923,7 @@ function sectionEl(q,sp){
   }else if(sp.type==='sigs'){
     const w=E('div','qsigs');
     sp.items.forEach(it=>{
-      const cell=E('div','qsig',`<div class="ql">${eT(it.l)}</div><div class="qsigw"><canvas width="640" height="260" class="qsigc"></canvas><span class="qsigh">Assine aqui</span></div><button type="button" class="qsigx" data-sigclr="${it.k}">Limpar assinatura</button>`);
+      const cell=E('div','qsig'+(it.big?' big':''),`<div class="ql">${eT(it.l)}</div><div class="qsigw"><canvas width="${it.big?760:760}" height="${it.big?600:420}" class="qsigc"></canvas><span class="qsigh">Assine aqui</span></div><button type="button" class="qsigx" data-sigclr="${it.k}">Limpar assinatura</button>`);
       const cv=cell.querySelector('canvas'), hint=cell.querySelector('.qsigh'), cx=cv.getContext('2d');
       cx.lineWidth=4; cx.lineCap='round'; cx.lineJoin='round'; cx.strokeStyle='#000'; cx.fillStyle='#000';
       if(s.v[it.k]){ const im=new Image(); im.onload=()=>cx.drawImage(im,0,0,cv.width,cv.height); im.src=s.v[it.k]; hint.style.display='none'; }
@@ -3084,14 +3084,14 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveNow()
 
 /* ------------------------- ASSINATURAS (CSS) ------------------------- */
 (function(){ const s_=document.createElement('style'); s_.textContent=`
-.qsigs{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:620px){.qsigs{grid-template-columns:1fr}}
+.qsigs{display:grid;grid-template-columns:1fr;gap:14px}
 .qsig .ql{display:block;font-weight:800;font-size:13px;margin-bottom:4px}
-.qsigw{position:relative;border:2px dashed #7b8798;border-radius:10px;background:#fff;height:150px}
+.qsigw{position:relative;border:2px dashed #7b8798;border-radius:10px;background:#fff;height:210px}.qsig.big .qsigw{height:300px}
 .qsigc{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;border-radius:10px}
 .qsigh{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#a0a8b5;font-weight:700;pointer-events:none}
 .qsigx{margin-top:6px;border:1.5px solid #c9d0da;background:#fff;border-radius:8px;padding:8px 12px;font-weight:700;font-size:13px}
-.qp-sigs{display:flex;gap:26px;margin-top:6px}.qp-sig{flex:1}
-.qp-sigbox{height:86px;border-bottom:1.5px solid #000;display:flex;align-items:flex-end;justify-content:center}.qp-sigbox img{max-height:82px;max-width:100%}
+.qp-sigs{display:flex;gap:26px;margin-top:6px}.qp-sig{flex:1}.qp-sig.big{flex:1.7}
+.qp-sigbox{height:155px;border-bottom:1.5px solid #000;display:flex;align-items:flex-end;justify-content:center}.qp-sigbox img{max-height:150px;max-width:100%}
 .qp-sigl{font-size:11px;font-weight:700;margin-top:3px;text-align:center}
 .qp-inst{font-size:12px;font-weight:800;text-align:center;margin:6px 0 2px;color:#12233B}
 `; document.head.appendChild(s_); })();
@@ -3163,7 +3163,7 @@ window.quadroDoc=function(id){
     else if(sp.type==='grid'){ let h=band(sp.t)+`<table class="qp-gridt"><tr><th class="l">Meio aéreo</th>${Array.from({length:14},(_,i)=>`<th colspan="4">${7+i}h</th>`).join('')}</tr>`;
       for(let r=0;r<sp.rows;r++){ h+=`<tr><td class="l">${esc(s.v[`${sp.k}_${r}_l`]||'')||'&nbsp;'}</td>${HM.map((t,ci)=>`<td class="${s.v[`${sp.k}_${r}_${ci}`]?'on':''}${ci%4===0?' h0':''}"></td>`).join('')}</tr>`; }
       blocks.push(B(h+'</table>')); }
-    else if(sp.type==='sigs'){ blocks.push(B(band(sp.t)+`<div class="qp-sigs">${sp.items.map(it=>`<div class="qp-sig"><div class="qp-sigbox">${s.v[it.k]?`<img src="${s.v[it.k]}">`:''}</div><div class="qp-sigl">${eT(it.l)}</div></div>`).join('')}</div>`,{keep:true})); }
+    else if(sp.type==='sigs'){ blocks.push(B(band(sp.t)+`<div class="qp-sigs">${sp.items.map(it=>`<div class="qp-sig${it.big?' big':''}"><div class="qp-sigbox">${s.v[it.k]?`<img src="${s.v[it.k]}">`:''}</div><div class="qp-sigl">${eT(it.l)}</div></div>`).join('')}</div>`,{keep:true})); }
     else if(sp.type==='static'){ blocks.push(B(band(sp.t)+`<table class="qp-st"><tr>${sp.head.map(x=>`<th>${eT(x)}</th>`).join('')}</tr>${sp.rows.map(r=>'<tr>'+r.map(x=>`<td>${eT(x)}</td>`).join('')+'</tr>').join('')}</table>`)); }
     else if(sp.type==='groups'){ let h=band(sp.t)+'<div class="qp-groups">';
       for(let g=0;g<sp.n;g++){ h+=`<div class="qp-g"><div class="gh"><i>Chefe</i> ${esc(s.v[`${sp.k}${g}_chefe`]||'')}<br><i>Nome</i> ${esc(s.v[`${sp.k}${g}_nome`]||'')}<br><i>Telem.</i> ${esc(s.v[`${sp.k}${g}_tel`]||'')}</div><div class="gt"><span>Meio operacional</span><span>Guarn.</span></div>`;
