@@ -362,8 +362,9 @@ textarea{min-height:110px; line-height:1.4; overflow:hidden; resize:none;}
 .r-h{background:#274A7C; color:#fff; font-weight:800; font-size:15px; padding:6px 12px; border-radius:4px; margin-top:10px;}
 .r-p{font-size:14px; line-height:1.45; margin-top:6px; padding:0 4px; white-space:pre-wrap;}
 .r-li{font-size:14px; line-height:1.4; margin-top:3px; padding:0 4px 0 20px; position:relative;} .r-li::before{content:'•'; position:absolute; left:8px;}
-.r-sign{display:flex; gap:20px; margin-top:16px;} .r-sign > div{flex:1; border-top:1.5px solid #111; padding-top:6px; font-size:13px; min-height:90px;}
-.r-sign img{height:56px; display:block; margin-bottom:4px; object-fit:contain;}
+.r-sign{display:flex; gap:20px; margin-top:16px;} .r-sign > div{flex:1; font-size:13px;}
+.r-sbox{height:90px; border-bottom:1.5px solid #111; display:flex; align-items:flex-end; justify-content:center; margin-bottom:5px;}
+.r-sign img{height:84px; display:block; object-fit:contain;}
 .r-t th,.r-t td{border:1.5px solid #888; padding:5px 8px; font-size:13px; text-align:left;} .r-t{border-collapse:collapse; width:100%;} .r-t th{background:#EEF1F6;}
 /* quadro de vítimas */
 .v-head{display:flex; align-items:center; background:#FF0000; color:#fff; padding:10px 16px; gap:16px; position:relative;}
@@ -638,6 +639,9 @@ table.datatable .rownum{font-weight:800; color:var(--ink-soft); background:#F7F5
         <div class="row">
           <button class="actionbtn primary" id="btnGPS" style="width:100%;">📍 Obter localização GPS</button>
         </div>
+        <div class="row" style="margin-top:6px;">
+          <button class="actionbtn" id="btnMaps" style="width:100%;">🗺️ Google Maps · abrir / colar coordenadas</button>
+        </div>
         <div class="hint" id="gpsHint"></div>
         <div class="row" style="margin-top:8px;">
           <div class="cell tcell"><label>Freguesia</label><input type="text" id="f_freguesia"></div>
@@ -786,13 +790,27 @@ table.datatable .rownum{font-weight:800; color:var(--ink-soft); background:#F7F5
       <div class="tab c-vejo">Texto do relatório</div>
       <div class="body" style="width:100%;">
         <button type="button" class="actionbtn primary" id="btnGenReport" style="width:100%; margin-bottom:12px; min-height:52px; font-size:15px;">↻ Gerar texto a partir da guia</button>
-        <div class="row"><div class="cell tcell"><label>Descrição da ocorrência</label><textarea id="rp_desc" placeholder="Situação encontrada, vítimas, condições…"></textarea></div></div>
-        <div class="row"><div class="cell tcell"><label>Ações desenvolvidas e meios</label><textarea id="rp_acoes" placeholder="O que foi feito, meios solicitados e no teatro de operações…"></textarea></div></div>
-        <div class="row"><div class="cell tcell"><label>Danos e observações</label><textarea id="rp_obs" placeholder="Danos, pendências, informações para seguimento…"></textarea></div></div>
+        <div class="row"><div class="cell tcell"><label>1. Descrição dos factos</label><textarea id="rp_desc" placeholder="O que se verificou no local: situação encontrada, vítimas, condições… (só factos, 3.ª pessoa)"></textarea></div></div>
+        <div class="row"><div class="cell tcell"><label>2. Execução dos trabalhos</label><textarea id="rp_acoes" placeholder="Operações praticadas, intervenção das entidades presentes e conclusão dos trabalhos…"></textarea></div></div>
+        <div class="row"><div class="cell tcell"><label>3. Danos e observações</label><textarea id="rp_obs" placeholder="Danos materiais: …  |  Danos humanos (feridos leves, graves, mortos): …  |  Pendências"></textarea></div></div>
         <div class="row">
           <div class="cell tcell"><label>Hora de fim</label><input type="text" id="rp_fim" placeholder="hh:mm"></div>
           <div class="cell tcell"><label>Relator</label><input type="text" id="rp_relator" placeholder="Categoria e nome"></div>
         </div>
+        <div class="hint" id="rp_check" style="margin:2px 0 8px;font-weight:600;"></div>
+        <details style="margin:4px 0 10px;font-size:13px;line-height:1.45;"><summary style="cursor:pointer;font-weight:800;color:var(--navy);padding:6px 0;">📘 Boas práticas de redação (NOP 9014 / relatórios de ocorrência)</summary>
+          <div style="padding:4px 2px;">
+            <b>Facto</b>: o que se vê e se verifica no local. <b>Vestígios/indícios</b>: relatar, sem os apontar como causa provável. <b>Opinião / juízo de valor</b>: não constam do relatório.<br>
+            • Texto <b>objetivo, simples e claro</b>, na <b>3.ª pessoa</b> («Verificou-se…», «Foi efetuado…»), nunca em 1.ª pessoa («Verifiquei…», «Toquei…»).<br>
+            • Evitar verbos de opinião («julgo que…», «possivelmente causadas por…») e a ordem inversa das palavras.<br>
+            • Identificar com detalhe veículos (marca, matrícula, seguradora), proprietários e vítimas (nome, idade, destino).<br>
+            • <b>Descrição dos factos</b> e <b>Execução dos trabalhos</b> (operações, entidades presentes, conclusão) em pontos separados.<br>
+            • <b>Danos</b>: materiais (coisas/bens) e humanos (feridos leves, feridos graves, mortos). Ferido grave: internamento superior a 24 h; morto a 30 dias conta até 30 dias após o acidente (NOP 9014/2015).
+          </div></details>
+        <div class="row"><div class="cell tcell"><label>Assinatura do relator / COS</label>
+          <div id="rpSigPrev" style="min-height:70px;border:2px dashed #b9c2cf;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;color:#8a95a5;font-size:13px;padding:4px;"></div>
+          <div class="hint" style="margin-top:4px;">A assinatura faz-se na guia, em «Assumo COS». <button type="button" class="actionbtn" id="btnGoSig" style="margin-left:6px;">✍ Ir assinar</button></div>
+        </div></div>
       </div>
     </div>
    </div>
@@ -1349,6 +1367,8 @@ const GUIDES = [
       [{k:'counter',id:'e_pcm',label:'PCM'}],
       [{k:'counter',id:'e_espec',label:'Meios Especializados'}],
       [{k:'text',id:'e_espec_txt',label:'Descrição do meio especializado'}],
+      [{k:'counter',id:'e_autoridade',label:'Autoridade'}],
+      [{k:'toggle',id:'e_aut_gnr',label:'GNR'},{k:'toggle',id:'e_aut_psp',label:'PSP'}],
       [{k:'counter',id:'e_ec',label:'Elemento de Comando'}],
       [{k:'counter',id:'e_outro5',label:'Outro Meio'}],
       [{k:'text',id:'e_outro5_txt',label:'Descrição do outro meio'}],
@@ -1377,7 +1397,8 @@ const GUIDES = [
       [{k:'counter',id:'r_absc',label:'ABSC ou ABSC 4x4'}],
       [{k:'counter',id:'r_ec',label:'Elemento de Comando'}],
       [{k:'counter',id:'r_apoiodif',label:'Apoio Diferenciado'}],
-      [{k:'counter',id:'r_forca',label:'Força de Segurança'}],
+      [{k:'counter',id:'r_forca',label:'Autoridade / Força de Segurança'}],
+      [{k:'toggle',id:'r_aut_gnr',label:'GNR'},{k:'toggle',id:'r_aut_psp',label:'PSP'}],
       [{k:'counter',id:'r_heli',label:'Helicóptero de Resgate'}],
       [{k:'counter',id:'r_espec',label:'Meios Especializados'}],
       [{k:'text',id:'r_espec_txt',label:'Descrição do meio especializado'}],
@@ -1412,10 +1433,12 @@ const GUIDES = [
       [{k:'toggle',id:'a_v_agri',label:'Máquina agrícola / obras'}],
       [{k:'toggleText',id:'a_despiste',label:'Outro veículo'},{k:'text',id:'a_nveic',label:'Nº de veículos'}],
     ]},
-    {tab:'VEJO', cls:'c-vejo', title:'Se Colisão · Tipo de Impacto', rows:[
+    {tab:'VEJO', cls:'c-vejo', title:'Colisão · Tipo de Impacto', rows:[
       [{k:'toggle',id:'a_i_front',label:'Frontal'},{k:'toggle',id:'a_i_tras',label:'Traseira'}],
       [{k:'toggle',id:'a_i_lat',label:'Lateral'},{k:'toggle',id:'a_i_cad',label:'Em cadeia'}],
       [{k:'toggle',id:'a_i_obs',label:'Obstáculo fixo'},{k:'toggle',id:'a_i_ani',label:'Animal'}],
+      [{k:'toggle',id:'a_i_tomb',label:'Tombado lateralmente'},{k:'toggle',id:'a_i_capo',label:'Capotado'}],
+      [{k:'toggle',id:'a_i_subm',label:'Submerso'}],
     ]},
     {tab:'VEJO', cls:'c-vejo', title:'Encarcerados', rows:[
       [{k:'toggle',id:'a_mecanico',label:'Mecânico'},{k:'text',id:'a_v1',label:'Veículo 1'}],
@@ -1435,6 +1458,8 @@ const GUIDES = [
       [{k:'counter',id:'a_vmer',label:'VMER'}],
       [{k:'counter',id:'a_vsat',label:'VSAT / VSAE'}],
       [{k:'counter',id:'a_absc',label:'ABSC'}],
+      [{k:'counter',id:'a_autoridade',label:'Autoridade'}],
+      [{k:'toggle',id:'a_aut_gnr',label:'GNR'},{k:'toggle',id:'a_aut_psp',label:'PSP'}],
       [{k:'counter',id:'a_ec',label:'Elemento de Comando'}],
       [{k:'counter',id:'a_espec',label:'Meios Especializados'}],
       [{k:'text',id:'a_espec_txt',label:'Descrição do meio especializado'}],
@@ -1484,7 +1509,8 @@ const GUIDES = [
       [{k:'counter',id:'n_vttu',label:'VTTU'}],
       [{k:'counter',id:'n_vsat',label:'VSAT'}],
       [{k:'counter',id:'n_absc',label:'ABSC'}],
-      [{k:'counter',id:'n_autoridade',label:'Autoridade (GNR/PSP)'}],
+      [{k:'counter',id:'n_autoridade',label:'Autoridade'}],
+      [{k:'toggle',id:'n_aut_gnr',label:'GNR'},{k:'toggle',id:'n_aut_psp',label:'PSP'}],
       [{k:'counter',id:'n_pco',label:'Elemento de Comando (PCO)'}],
       [{k:'counter',id:'n_espec',label:'Meios Especializados'}],
       [{k:'text',id:'n_espec_txt',label:'Descrição do meio especializado'}],
@@ -1530,6 +1556,8 @@ const GUIDES = [
     {tab:'PEÇO', cls:'c-peco', title:'Solicito (indicar quantidade)', rows:[
       [{k:'counter',id:'f_brigadas',label:'Brigada(s) de Combate'}],
       [{k:'counter',id:'f_grupos',label:'Grupo(s) de Combate'}],
+      [{k:'counter',id:'f_autoridade',label:'Autoridade'}],
+      [{k:'toggle',id:'f_aut_gnr',label:'GNR'},{k:'toggle',id:'f_aut_psp',label:'PSP'}],
       [{k:'counter',id:'f_meioaereo',label:'Meio Aéreo'}],
       [{k:'counter',id:'f_espec',label:'Meios Especializados'}],
       [{k:'text',id:'f_espec_txt',label:'Descrição do meio especializado'}],
@@ -1664,7 +1692,20 @@ function bindCounters(root){
   });
 }
 
+(function(){ const s=document.createElement('style'); s.textContent=`
+#guidePage.acid-layout{display:flex;flex-direction:column}
+#guidePage.acid-layout #guideBody,#guidePage.acid-layout #gb_acidente{display:contents}
+#guidePage.acid-layout .guide-heading{order:0}
+#guidePage.acid-layout #secEstou{order:1}
+#guidePage.acid-layout #gb_acidente .section{order:4}
+#guidePage.acid-layout #gb_acidente .section[data-tabname="VEJO"]{order:2}
+#guidePage.acid-layout #commonVit{order:3}
+#guidePage.acid-layout #secMeios{order:5}
+#guidePage.acid-layout #secWx{order:6}
+#guidePage.acid-layout #secCos{order:7}
+#guidePage.acid-layout .rv-end{order:8}`; document.head.appendChild(s); })();
 function showGuide(id){
+  const gp=document.getElementById('guidePage'); if(gp) gp.classList.toggle('acid-layout', id==='acidente');
   document.querySelectorAll('#guideBody > .guide-instance').forEach(d=>{
     d.style.display = (d.id === 'gb_'+id) ? '' : 'none';
   });
@@ -1870,7 +1911,20 @@ function vitimasData(){
 function val(id){ const e=document.getElementById(id); return e ? (e.value||'').trim() : ''; }
 function dataPt(){ return new Date().toLocaleDateString('pt-PT'); }
 function itemFilled(it){ return it.on || (it.text&&it.text.trim()) || it.value>0; }
+function _autOn(id){ const e=document.getElementById(id); return !!(e&&e.classList.contains('on')); }
+function _autVal(p){ const e=document.getElementById(p+'_autoridade')||document.getElementById(p+'_forca'); const v=e?document.getElementById(e.id+'_val'):null; return v?(parseInt(v.textContent,10)||0):0; }
 function itemPhrase(it){
+  if(/_aut_(gnr|psp)$/.test(it.id||'')){
+    const p=it.id.split('_')[0]; const g=_autOn(p+'_aut_gnr'), s=_autOn(p+'_aut_psp');
+    if(_autVal(p)>0) return '';
+    if(/_gnr$/.test(it.id)) return g?('Autoridade: GNR'+(s?' e PSP':'')):'';
+    return (s&&!g)?'Autoridade: PSP':'';
+  }
+  if(it.kind==='counter' && /_(autoridade|forca)$/.test(it.id||'') && it.value>0){
+    const p=it.id.split('_')[0]; const g=_autOn(p+'_aut_gnr'), s=_autOn(p+'_aut_psp');
+    const q=[g?'GNR':'',s?'PSP':''].filter(Boolean).join(' e ');
+    return `${it.label}: ${it.value}${q?' ('+q+')':''}`;
+  }
   if(it.kind==='text') return it.text.trim() ? `${it.label}: ${it.text.trim()}` : '';
   if(it.kind==='counter') return it.value>0 ? `${it.label}: ${it.value}` : '';
   if(it.kind==='toggleText' && !it.on && it.text.trim()) return `${it.label}: ${it.text.trim()}`;
@@ -1910,18 +1964,37 @@ function wxSentence(){
   if(pr) p.push(pr==='Sim'?'com precipitação':'sem precipitação'); if(sk) p.push(sk.toLowerCase());
   return p.length ? `Condições meteorológicas: ${p.join(', ')}.` : '';
 }
+function vitIdent(){
+  const vv=vitimasData().filter(r=>r.nome);
+  if(!vv.length) return '';
+  const est=r=>r.L?'ferido leve':r.G?'ferido grave':r.M?'morto':(r.obs==='Desaparecido'?'desaparecido':'');
+  return 'Identificação das vítimas:\n'+vv.map(r=>{
+    const x=[r.nome]; if(r.idade) x.push(/^\d+$/.test(r.idade)?r.idade+' anos':r.idade); if(r.nac) x.push(r.nac);
+    const sx=r.sexM?'sexo masculino':r.sexF?'sexo feminino':''; if(sx) x.push(sx);
+    const e=est(r); if(e) x.push(e); if(r.loc) x.push('localização: '+r.loc);
+    if(r.obs&&r.obs!=='Desaparecido') x.push(r.obs);
+    return '- '+x.join(', ')+'.';
+  }).join('\n');
+}
 function buildReportTexts(){
   const g=GUIDES.find(x=>x.id===currentGuide); const secs=collectGuide(currentGuide);
   const hr=val('f_hrposit'), loc=[val('f_estouem'),val('f_freguesia'),val('f_concelho')].filter(Boolean).join(', '), oc=val('f_ocorr');
+  /* 1. Descrição dos factos — linguagem objetiva, 3.ª pessoa, sem opiniões */
   let d=`No dia ${dataPt()}${hr?`, pelas ${hr}`:''}, a equipa dos Sapadores de Santarém efetuou o ponto de situação${loc?` em ${loc}`:''}, numa ocorrência do tipo "${g.name}"${oc?` (ocorrência n.º ${oc})`:''}.`;
   const vejo=listByTab(secs,'VEJO').concat(listByTab(secs,'ESTOU'));
-  if(vejo.length) d+='\n\nSituação encontrada:\n'+vejo.map(x=>`- ${x.title}: ${x.parts.join('; ')}.`).join('\n');
-  d+='\n\n'+vitSentence(); const wx=wxSentence(); if(wx) d+='\n'+wx;
-  const air=listByTab(secs,'AÉREO'); if(air.length) d+='\n\nAcionamento de meio aéreo:\n'+air.map(x=>`- ${x.title}: ${x.parts.join('; ')}.`).join('\n');
+  if(vejo.length) d+='\n\nVerificou-se, no local, o seguinte:\n'+vejo.map(x=>`- ${x.title}: ${x.parts.join('; ')}.`).join('\n');
+  d+='\n\n'+vitSentence();
+  const vi=vitIdent(); if(vi) d+='\n'+vi;
+  const wx=wxSentence(); if(wx) d+='\n'+wx;
+  const air=listByTab(secs,'AÉREO'); if(air.length) d+='\n\nFoi acionado meio aéreo:\n'+air.map(x=>`- ${x.title}: ${x.parts.join('; ')}.`).join('\n');
+  /* 2. Execução dos trabalhos */
   let a='';
-  const faco=listByTab(secs,'FAÇO'); if(faco.length) a+='Ações desenvolvidas:\n'+faco.map(x=>'- '+x.parts.join('; ')+'.').join('\n');
-  const peco=listByTab(secs,'PEÇO'); if(peco.length) a+=(a?'\n\n':'')+'Meios solicitados:\n'+peco.map(x=>'- '+x.parts.join('; ')+'.').join('\n');
+  const faco=listByTab(secs,'FAÇO'); if(faco.length) a+='Foram desenvolvidas as seguintes ações:\n'+faco.map(x=>'- '+x.parts.join('; ')+'.').join('\n');
+  const mr=meiosData().filter(m=>m.meio);
+  if(mr.length) a+=(a?'\n\n':'')+`Estiveram empenhados no teatro de operações ${mr.length} meio${mr.length>1?'s':''}: ${mr.map(m=>m.meio+(m.hora?` (às ${m.hora})`:'')).join(', ')}.`;
+  const peco=listByTab(secs,'PEÇO'); if(peco.length) a+=(a?'\n\n':'')+'Foram solicitados os seguintes meios:\n'+peco.map(x=>'- '+x.parts.join('; ')+'.').join('\n');
   let fim=''; secs.forEach(sec=>sec.items.forEach(it=>{ if(it.kind==='toggleTime' && it.on && it.time && /Final|Extinto/i.test(it.label)) fim=it.time; }));
+  if(fim) a+=(a?'\n\n':'')+`Os trabalhos foram dados por concluídos às ${fim}.`;
   return {desc:d, acoes:a, fim, relator:val('f_cosnome')};
 }
 function refreshReportAuto(){
@@ -1930,7 +2003,20 @@ function refreshReportAuto(){
   let h='<div class="kv">'+rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')+'</div>';
   if(tl.length) h+='<div class="tl">'+tl.map(x=>`<div><b>${x.time}</b> ${x.label}</div>`).join('')+'</div>';
   document.getElementById('reportAuto').innerHTML=h;
+  try{ const sp=document.getElementById('rpSigPrev'); if(sp){ const s=(typeof sigData==='function')?sigData():''; sp.innerHTML=s?`<img src="${s}" style="max-height:90px;max-width:100%">`:'Sem assinatura'; } }catch(e){}
+  checkReportLang();
 }
+const _BAD_RE=/\b(verifiquei|constatei|observei|notei|reparei|toquei|informei|perguntei|respondi|cheguei|chegámos|chegamos|fiz|fizemos|fui|estive|estivemos|coloquei|colocámos|retirei|retirámos|disse-lhe|eu|nós|meu|minha|nosso|nossa|julgo|penso|acho|creio|parece|parecia|possivelmente|provavelmente|talvez|aparentemente|certamente|infelizmente|felizmente)\b/gi;
+function checkReportLang(){
+  const el=document.getElementById('rp_check'); if(!el) return;
+  const t=['rp_desc','rp_acoes','rp_obs'].map(i=>val(i)).join(' \n ');
+  if(!t.trim()){ el.textContent=''; return; }
+  const f=[...new Set((t.match(_BAD_RE)||[]).map(x=>x.toLowerCase()))];
+  if(f.length){ el.style.color='#9A5B00'; el.textContent='⚠ Rever linguagem: «'+f.slice(0,6).join('», «')+'». Evite a 1.ª pessoa e opiniões; descreva só factos, em 3.ª pessoa (ex.: «Verificou-se…», «Foi efetuado…»).'; }
+  else { el.style.color='#1E7B34'; el.textContent='✔ Sem 1.ª pessoa nem verbos de opinião detetados.'; }
+}
+document.addEventListener('input',e=>{ if(e.target&&/^rp_(desc|acoes|obs)$/.test(e.target.id||'')) checkReportLang(); });
+document.getElementById('btnGoSig').onclick=()=>{ currentMode='guide'; renderAll(); setTimeout(()=>{ const c=document.getElementById('sigCanvas'); if(c) c.scrollIntoView({behavior:'smooth',block:'center'}); },150); };
 document.getElementById('btnGenReport').onclick=()=>{
   const has=['rp_desc','rp_acoes'].some(id=>val(id));
   if(has && !confirm('Substituir o texto atual do relatório por um novo, gerado a partir da guia?')) return;
@@ -1942,7 +2028,8 @@ document.getElementById('btnGenReport').onclick=()=>{
 };
 
 /* ---- barra de passos + faixa de estado ---- */
-function stepDefs(){
+function stepDefs(){ return stepOrder(stepDefs0()); }
+function stepDefs0(){
   const gb=document.getElementById('gb_'+currentGuide);
   const all=t=>gb ? [...gb.querySelectorAll('.section[data-tabname="'+t+'"]')] : [];
   const one=id=>{ const e=document.getElementById(id); return e?[e]:[]; };
@@ -1955,7 +2042,12 @@ function stepDefs(){
     {k:'Vítimas',els:one('secVit'),done:()=>vitInjuredTotal()+vcVal('vc_ilesos')>0},
     {k:'Meteo',els:one('secWx'),done:()=>!!(val('wx_wind')||val('wx_temp'))},
     {k:'COS',els:one('secCos'),done:()=>!!val('f_cosnome')},
-  ].filter(x=>x.els.length);
+  ].filter(x=>x.els.length).sort((x,y)=>0);
+}
+function stepOrder(arr){
+  if(currentGuide!=='acidente') return arr;
+  const out=arr.filter(x=>x.k!=='Vítimas'); const v=arr.find(x=>x.k==='Vítimas'); const i=out.findIndex(x=>x.k==='Vejo');
+  if(v) out.splice(i+1,0,v); return out;
 }
 function secFilled(el){
   return !!(el.querySelector('[data-toggle].on') || [...el.querySelectorAll('input[type=text],textarea,select')].some(i=>i.value.trim()) || [...el.querySelectorAll('[data-counter] .val')].some(v=>v.textContent!=='0'));
@@ -2092,6 +2184,14 @@ async function fillFromCoords(latitude, longitude, precisionLabel){
   const hint = document.getElementById('gpsHint');
   hint.textContent = precisionLabel + ' · WGS84 ' + latitude.toFixed(6) + ', ' + longitude.toFixed(6) + ' — a identificar morada…';
   try{
+    { const gr = window.SGO_MAPS ? await SGO_MAPS.googleRev(latitude,longitude) : null;
+      if(gr){
+        if(gr.street) document.getElementById('f_estouem').value = gr.street;
+        if(gr.freg) document.getElementById('f_freguesia').value = gr.freg;
+        if(gr.conc) document.getElementById('f_concelho').value = gr.conc;
+        hint.textContent = `${precisionLabel} · Google Maps${gr.street ? ' · ' + gr.street : ''}`;
+        showToast('Localização preenchida (Google Maps)'); return;
+      } }
     const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&addressdetails=1&zoom=18&accept-language=pt`);
     const j = await r.json();
     const a = j.address || {};
@@ -2181,6 +2281,15 @@ document.getElementById('btnGPS').onclick = async ()=>{
   }, {enableHighAccuracy:true, timeout:7500, maximumAge:0});
 };
 
+document.getElementById('btnMaps').onclick = ()=>{
+  if(!window.SGO_MAPS){ showToast('Google Maps indisponível'); return; }
+  SGO_MAPS.open({
+    get:()=> (lastLat!=null ? {lat:lastLat,lon:lastLon} : null),
+    addr:()=> [val('f_estouem'),val('f_freguesia'),val('f_concelho')].filter(Boolean).join(', '),
+    onCoords:(la,lo)=> fillFromCoords(la,lo,'🗺️ Google Maps')
+  });
+};
+
 /* ================= WEATHER ================= */
 document.getElementById('btnWx').onclick = async ()=>{
   const hint = document.getElementById('wxHint');
@@ -2229,12 +2338,20 @@ function resizeCanvas(){
   ctx.lineCap = 'round';
   ctx.strokeStyle = '#12233B';
 }
+window.SGO_SIG = {m:'', w:0, h:0};   // cópia-mestre da assinatura (sobrevive a o canvas ficar escondido/redimensionado)
+function sigRedraw(){
+  const r = canvas.getBoundingClientRect();
+  if(r.width<20 || r.height<20) return;               // canvas escondido: não mexer
+  const ratio = window.devicePixelRatio || 1;
+  if(Math.abs(canvas.width - r.width*ratio)>1 || Math.abs(canvas.height - r.height*ratio)>1) resizeCanvas();
+  if(!SGO_SIG.m) return;
+  const img = new Image();
+  img.onload = ()=>{ const rr = canvas.getBoundingClientRect(); if(rr.width<20) return; ctx.clearRect(0,0,rr.width+1,rr.height+1); ctx.drawImage(img,0,0,rr.width,rr.height); };
+  img.src = SGO_SIG.m;
+}
 resizeCanvas();
-window.addEventListener('resize', ()=>{
-  const data = canvas.toDataURL();
-  resizeCanvas();
-  const img = new Image(); img.onload=()=>ctx.drawImage(img,0,0,canvas.width/(window.devicePixelRatio||1),canvas.height/(window.devicePixelRatio||1)); img.src=data;
-});
+if(window.ResizeObserver){ new ResizeObserver(()=>sigRedraw()).observe(canvas); }
+window.addEventListener('resize', sigRedraw);
 let drawing=false, lastX=0, lastY=0;
 function getPos(e){
   const rect = canvas.getBoundingClientRect();
@@ -2248,7 +2365,10 @@ function move(e){
   ctx.beginPath(); ctx.moveTo(lastX,lastY); ctx.lineTo(p.x,p.y); ctx.stroke();
   lastX=p.x; lastY=p.y; e.preventDefault();
 }
-function end(){ drawing=false; }
+function end(){
+  if(!drawing) return; drawing=false;
+  try{ if(canvas.width>0 && canvas.height>0){ const r=canvas.getBoundingClientRect(); SGO_SIG.m=canvas.toDataURL('image/png'); SGO_SIG.w=r.width; SGO_SIG.h=r.height; } }catch(e){}
+}
 canvas.addEventListener('mousedown', start);
 canvas.addEventListener('mousemove', move);
 window.addEventListener('mouseup', end);
@@ -2256,7 +2376,8 @@ canvas.addEventListener('touchstart', start, {passive:false});
 canvas.addEventListener('touchmove', move, {passive:false});
 canvas.addEventListener('touchend', end);
 document.getElementById('btnClearSig').onclick = ()=>{
-  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(SGO_SIG.m && !confirm('Apagar a assinatura?')) return;
+  SGO_SIG.m=''; ctx.clearRect(0,0,canvas.width,canvas.height);
 };
 
 /* ================= RESET ================= */
@@ -2267,7 +2388,7 @@ document.getElementById('btnReset').onclick = ()=>{
   document.querySelectorAll('textarea').forEach(t=>t.value='');
   document.querySelectorAll('[data-toggle]').forEach(b=>b.classList.remove('on'));
   document.querySelectorAll('[data-counter] .val').forEach(v=>v.textContent='0');
-  ctx.clearRect(0,0,canvas.width,canvas.height);
+  SGO_SIG.m=''; ctx.clearRect(0,0,canvas.width,canvas.height);
   document.getElementById('f_hrposit').value = stampNow();
   document.getElementById('gpsHint').textContent='';
   document.getElementById('wxHint').textContent='';
@@ -2315,9 +2436,9 @@ function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;',
 function B(html,o){ const d=document.createElement('div'); d.className='blk'; d.innerHTML=html; return Object.assign({el:d}, o||{}); }
 function badgeSrc(){ const i=document.querySelector('.brand-badge img'); return i?i.src:''; }
 function sigData(){
-  const c=document.getElementById('sigCanvas'); if(!c) return '';
-  try{ const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; for(let i=3;i<d.length;i+=4){ if(d[i]>0) return c.toDataURL('image/png'); } }catch(e){}
-  return '';
+  const c=document.getElementById('sigCanvas'); if(!c) return (window.SGO_SIG&&SGO_SIG.m)||'';
+  if(c.width>0 && c.height>0){ try{ const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; for(let i=3;i<d.length;i+=4){ if(d[i]>0) return c.toDataURL('image/png'); } }catch(e){} }
+  return (window.SGO_SIG&&SGO_SIG.m)||'';
 }
 function pcell(it,col){
   let h='<div class="g-cell'+(it.on?' on':'')+'">';
@@ -2347,15 +2468,18 @@ function guideDoc(){
     <div class="g-estou-line"><div class="l">Coord. SIRESP<br>WGS84</div><div class="v">${esc(coord('N',val('f_coordN')))}<br>${esc(coord('W',val('f_coordW')))}</div><div class="l">Freguesia<br>Município</div><div class="v">${esc(val('f_freguesia'))}<br>${esc(val('f_concelho'))}</div></div>
   </div></div>`));
   let lastTab='ESTOU';
+  const cV=vitCounts();
+  const vitBlock=()=>B(`<div class="g-sec g-vstrip"><div class="g-side" style="background:#B22222;color:#fff">VÍTIMAS</div><div class="g-lab">Quantificar</div><div class="cnt"><span>Ilesos<b>${cV.I}</b></span><span>Leves<b>${cV.L}</b></span><span>Graves<b>${cV.G}</b></span><span>Mortos<b>${cV.M}</b></span><span>Desap.<b>${cV.D}</b></span></div></div>`);
+  const vitEarly=(g.id==='acidente'); let vitDone=false;
   secs.forEach(sec=>{
+    if(vitEarly && !vitDone && sec.tab!=='VEJO'){ blocks.push(vitBlock()); vitDone=true; }
     const col=TITLECOL[sec.title]||TABCOL[sec.tab]||['#999','#fff']; const tc=TABCOL[sec.tab]||col;
     const byRow={}; sec.items.forEach(it=>{ (byRow[it.row]=byRow[it.row]||[]).push(it); });
     const rows=Object.keys(byRow).sort((a,b)=>a-b).map(r=>`<div class="g-row">${byRow[r].map(it=>pcell(it,col)).join('')}</div>`).join('');
     const sideTxt = sec.tab!==lastTab ? sec.tab : ''; lastTab=sec.tab;
     blocks.push(B(`<div class="g-sec"><div class="g-side" style="background:${tc[0]};color:${tc[1]}">${esc(sideTxt)}</div><div class="g-lab" style="background:${col[0]};color:${col[1]}">${esc(sec.title)}</div><div class="g-rows">${rows}</div></div>`));
   });
-  const c=vitCounts();
-  blocks.push(B(`<div class="g-sec g-vstrip"><div class="g-side" style="background:#B22222;color:#fff">VÍTIMAS</div><div class="g-lab">Quantificar</div><div class="cnt"><span>Ilesos<b>${c.I}</b></span><span>Leves<b>${c.L}</b></span><span>Graves<b>${c.G}</b></span><span>Mortos<b>${c.M}</b></span><span>Desap.<b>${c.D}</b></span></div></div>`));
+  if(!vitDone){ blocks.push(vitBlock()); vitDone=true; }
   const rows=meiosRowsHTML(3);
   blocks.push(B(`<div class="mt-band">MEIOS</div>${MEIOS_HEAD}${rows[0]}`,{keep:true}));
   for(let i=1;i<rows.length;i++) blocks.push(B(rows[i],{cont:()=>B(`<div class="mt-band">MEIOS (continuação)</div>${MEIOS_HEAD}`).el}));
@@ -2380,14 +2504,14 @@ function reportDoc(){
   const kv=(k,v)=>`<div class="r-kv"><div class="k">${esc(k)}</div><div class="v">${esc(v||'—')}</div></div>`;
   const blocks=[];
   blocks.push(B(`<div class="r-head"><img src="${badgeSrc()}"><div><div class="t1">Relatório da Ocorrência</div><div class="t2">Companhia de Sapadores Bombeiros de Santarém</div></div></div>`));
-  blocks.push(B([kv('Ocorrência n.º',val('f_ocorr')),kv('Tipo',g.name),kv('Data',dataPt()),kv('Hora (ponto de situação)',val('f_hrposit')),kv('Local',val('f_estouem')),kv('Freguesia / Concelho',[val('f_freguesia'),val('f_concelho')].filter(Boolean).join(' / ')),kv('Coordenadas WGS84',[val('f_coordN'),val('f_coordW')].filter(Boolean).join('   ')),kv('Canal de manobra',val('f_canal')),kv('Hora de fim',val('rp_fim'))].join('')));
+  blocks.push(B([kv('Ocorrência n.º',val('f_ocorr')),kv('Natureza da ocorrência',g.name),kv('Data',dataPt()),kv('Hora (ponto de situação)',val('f_hrposit')),kv('Local',val('f_estouem')),kv('Freguesia / Concelho',[val('f_freguesia'),val('f_concelho')].filter(Boolean).join(' / ')),kv('Coordenadas WGS84',[val('f_coordN'),val('f_coordW')].filter(Boolean).join('   ')),kv('Canal de manobra',val('f_canal')),kv('Hora de fim',val('rp_fim'))].join('')));
   const tl=timeline(secs);
   if(tl.length){
     blocks.push(B('<div class="r-h">Cronologia</div>',{keep:true}));
     blocks.push(B(`<table class="r-t"><tr><th style="width:90px">Hora</th><th>Evento</th></tr>${tl.map(x=>`<tr><td><b>${esc(x.time)}</b></td><td>${esc(x.label)}</td></tr>`).join('')}</table>`));
   }
-  textBlocks('Descrição da ocorrência',desc).forEach(b=>blocks.push(b));
-  textBlocks('Ações desenvolvidas e meios',acoes).forEach(b=>blocks.push(b));
+  textBlocks('1. Descrição dos factos',desc).forEach(b=>blocks.push(b));
+  textBlocks('2. Execução dos trabalhos',acoes).forEach(b=>blocks.push(b));
   const mr=meiosData();
   if(mr.length){
     blocks.push(B('<div class="r-h">Meios no teatro de operações</div>',{keep:true}));
@@ -2401,9 +2525,9 @@ function reportDoc(){
     blocks.push(B(`<table class="r-t"><tr><th style="width:34px">Nº</th><th>Nome</th><th style="width:100px">Estado</th><th>Localização</th></tr>${vv.map(r=>`<tr><td>${r.n}</td><td>${esc(r.nome)}</td><td>${est(r)}</td><td>${esc(r.loc)}</td></tr>`).join('')}</table>`));
   }
   const wx=wxSentence(); if(wx) textBlocks('Meteorologia',wx.replace('Condições meteorológicas: ','')).forEach(b=>blocks.push(b));
-  textBlocks('Danos e observações',val('rp_obs')).forEach(b=>blocks.push(b));
+  textBlocks('3. Danos e observações',val('rp_obs')).forEach(b=>blocks.push(b));
   const sg=sigData(); const rel=val('rp_relator')||auto.relator||val('f_cosnome');
-  blocks.push(B(`<div class="r-sign"><div>${sg?`<img src="${sg}">`:''}<b>${esc(rel)||'&nbsp;'}</b><br>Relator / COS</div><div><br><br>Data: ${esc(dataPt())}</div></div>`));
+  blocks.push(B(`<div class="r-sign"><div><div class="r-sbox">${sg?`<img src="${sg}">`:''}</div><b>${esc(rel)||'&nbsp;'}</b><br>Relator / COS</div><div><div class="r-sbox"></div><b>&nbsp;</b><br>Data: ${esc(dataPt())}</div></div>`));
   return {title:'Relatório da ocorrência', land:false, blocks};
 }
 
@@ -2586,7 +2710,7 @@ function collectState(){
   const sig = document.getElementById('sigCanvas');
   const r = sig.getBoundingClientRect();
   let sigData = null;
-  try{ sigData = sig.toDataURL('image/png'); }catch(e){}
+  try{ sigData = SGO_SIG.m || (sig.width>0 ? sig.toDataURL('image/png') : null); }catch(e){}
   return {
     v:2, guide:currentGuide, mode:currentMode,
     meios: document.querySelectorAll('#meiosBody tr').length,
@@ -2594,7 +2718,7 @@ function collectState(){
     fields: fieldEls().map(e=>e.value),
     toggles: toggleEls().map((e,i)=> e.classList.contains('on') ? i : -1).filter(i=>i>=0),
     counters: counterEls().map(e=>e.textContent),
-    sig: sigData, sigW: r.width, sigH: r.height,
+    sig: sigData, sigW: r.width||SGO_SIG.w, sigH: r.height||SGO_SIG.h,
     lat:lastLat, lon:lastLon
   };
 }
@@ -2627,10 +2751,9 @@ function restoreState(){
   st.counters.forEach((v,i)=>{ if(ce[i]) ce[i].textContent = v; });
   updateTotals();
   if(st.lat!=null){ lastLat = st.lat; lastLon = st.lon; }
-  if(st.sig && st.sigW){
-    const img = new Image();
-    img.onload = ()=>{ ctx.drawImage(img, 0, 0, st.sigW, st.sigH); };
-    img.src = st.sig;
+  if(st.sig && st.sig.length>200 && st.sigW){
+    SGO_SIG.m = st.sig; SGO_SIG.w = st.sigW; SGO_SIG.h = st.sigH;
+    sigRedraw();
   }
   if(GUIDES.some(g=>g.id===st.guide)) currentGuide = st.guide;
   currentMode = (st.mode==='vitimas'||st.mode==='relatorio') ? st.mode : 'guide';
@@ -2860,7 +2983,7 @@ function fieldHTML(q,it,s){
   const full = (kind==='ta'||kind==='coords'||kind==='dt'||span>=2)?' full':'';
   let inner;
   if(kind==='coords'){
-    inner=`<div class="qco"><input type="text" placeholder="N" value="${eA(s.v[it.k+'N']||'')}" data-sk="${it.k}N"><input type="text" placeholder="W" value="${eA(s.v[it.k+'W']||'')}" data-sk="${it.k}W"><button type="button" class="qgps" title="Usar a minha localização">📍</button></div>`;
+    inner=`<div class="qco"><input type="text" placeholder="N" value="${eA(s.v[it.k+'N']||'')}" data-sk="${it.k}N"><input type="text" placeholder="W" value="${eA(s.v[it.k+'W']||'')}" data-sk="${it.k}W"><button type="button" class="qgps" title="Usar a minha localização">📍</button><button type="button" class="qmap" title="Google Maps">🗺️</button></div>`;
   }else if(kind==='calc'){
     inner=`<div class="qcalc" data-fcalc="${it.k}"></div>`;
   }else{
@@ -3004,10 +3127,10 @@ function toast(m){ if(typeof showToast==='function') showToast(m); }
 function gpsFill(btn,id){
   const wrap=btn.parentElement; const [n,w]=wrap.querySelectorAll('input');
   const put=(lat,lon)=>{ n.value=toDMS(lat,true); w.value=toDMS(lon,false); [n,w].forEach(i=>i.dispatchEvent(new Event('input',{bubbles:true}))); };
-  if(typeof lastLat!=='undefined' && lastLat!=null){ put(lastLat,lastLon); return; }
-  if(!navigator.geolocation){ toast('GPS indisponível'); return; }
+  const cached=(typeof lastLat!=='undefined' && lastLat!=null)?[lastLat,lastLon]:null;
+  if(!navigator.geolocation){ if(cached){ put(cached[0],cached[1]); toast('GPS indisponível — usada a última posição'); } else toast('GPS indisponível'); return; }
   toast('A obter localização…');
-  navigator.geolocation.getCurrentPosition(p=>{ lastLat=p.coords.latitude; lastLon=p.coords.longitude; put(lastLat,lastLon); toast('Coordenadas preenchidas'); },()=>toast('Não foi possível obter o GPS'),{enableHighAccuracy:true,timeout:15000});
+  navigator.geolocation.getCurrentPosition(p=>{ lastLat=p.coords.latitude; lastLon=p.coords.longitude; put(lastLat,lastLon); toast('Coordenadas preenchidas'); },()=>{ if(cached){ put(cached[0],cached[1]); toast('Sem GPS — usada a última posição obtida'); } else toast('Não foi possível obter o GPS — use 🗺️ Google Maps'); },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
 const ACT={
   cobMeios(id){ const m=meiosData(); const nm=[...new Set(m.map(x=>(x.meio||'').trim()).filter(Boolean))]; if(!nm.length){ toast('A guia ainda não tem meios'); return; } st(id).v.viatura=nm.join(' + '); save(); reRender(id); toast('Viaturas preenchidas'); },
@@ -3180,6 +3303,262 @@ window.quadroDoc=function(id){
 
 
 
+</script>
+<script>
+/* ===================== SELETOR DE HORA (módulo) =====================
+   Toque em qualquer campo de hora → grelha grande de horas e minutos (sem teclado). */
+(function(){
+  if(window.SGO_HORA) return;
+  const SEL='input[type=time],input[type=datetime-local],input[placeholder="hh:mm"],#f_hrposit,#v_hora,#rp_fim,.time-mini,.dt-time';
+  const p2=n=>String(n).padStart(2,'0');
+  const st=document.createElement('style');
+  st.textContent=`
+#tpOv{position:fixed;inset:0;z-index:99999;background:rgba(10,20,35,.55);display:none;align-items:flex-end;justify-content:center;-webkit-tap-highlight-color:transparent}
+#tpOv.show{display:flex}
+#tpOv .tp{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));max-height:96vh;overflow:auto;font-family:inherit;box-shadow:0 -6px 30px rgba(0,0,0,.35)}
+#tpOv .tp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#tpOv .tp-h b{font-size:14px;color:#12233B;max-width:60%}
+#tpOv #tpDisp{font-size:34px;font-weight:800;letter-spacing:1px;color:#12233B;font-variant-numeric:tabular-nums}
+#tpOv .tp-lab{font-size:11px;font-weight:800;text-transform:uppercase;color:#6b7788;margin:8px 0 4px}
+#tpOv .tp-grid{display:grid;gap:6px}
+#tpOv .tp-grid.h{grid-template-columns:repeat(6,1fr)}
+#tpOv .tp-grid.m{grid-template-columns:repeat(6,1fr)}
+#tpOv button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+#tpOv .tp-b{height:50px;border:2px solid #d3d9e2;background:#F5F7FA;border-radius:12px;font-size:19px;font-weight:700;color:#12233B}
+#tpOv .tp-b.on{background:#12233B;color:#fff;border-color:#12233B}
+#tpOv .tp-fine{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+#tpOv .tp-f{height:46px;border:2px solid #d3d9e2;background:#fff;border-radius:12px;font-size:16px;font-weight:800;color:#12233B}
+#tpOv .tp-dt{display:flex;gap:6px;align-items:center;margin:4px 0 2px}
+#tpOv .tp-dt button{height:44px;padding:0 14px;border:2px solid #d3d9e2;background:#fff;border-radius:12px;font-weight:800;color:#12233B}
+#tpOv .tp-dt button.on{background:#12233B;color:#fff;border-color:#12233B}
+#tpOv .tp-dt input{flex:1;height:44px;border:2px solid #d3d9e2;border-radius:12px;padding:0 8px;font-size:16px;min-width:0}
+#tpOv .tp-act{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.3fr;gap:6px;margin-top:12px}
+#tpOv .tp-a{height:54px;border:0;border-radius:12px;font-size:15px;font-weight:800}
+#tpOv .tp-a.now{background:#E8F0FB;color:#1F4E8C}
+#tpOv .tp-a.clr{background:#fff;color:#B3261E;border:2px solid #f0c9c6}
+#tpOv .tp-a.cx{background:#EEF1F6;color:#12233B}
+#tpOv .tp-a.ok{background:#1E7B34;color:#fff}
+`;
+  document.head.appendChild(st);
+  const ov=document.createElement('div'); ov.id='tpOv';
+  ov.innerHTML=`<div class="tp" role="dialog" aria-modal="true">
+   <div class="tp-h"><b id="tpTitle">Hora</b><span id="tpDisp">--:--</span></div>
+   <div class="tp-dt" id="tpDtRow" style="display:none"><button type="button" id="tpHoje">Hoje</button><button type="button" id="tpOntem">Ontem</button><input type="date" id="tpDate"></div>
+   <div class="tp-lab">Hora</div><div class="tp-grid h" id="tpH"></div>
+   <div class="tp-lab">Minutos</div><div class="tp-grid m" id="tpM"></div>
+   <div class="tp-fine"><button type="button" class="tp-f" data-d="-5">−5</button><button type="button" class="tp-f" data-d="-1">−1</button><button type="button" class="tp-f" data-d="1">+1</button><button type="button" class="tp-f" data-d="5">+5</button></div>
+   <div class="tp-act"><button type="button" class="tp-a now" id="tpNow">🕒 Agora</button><button type="button" class="tp-a clr" id="tpClr">Apagar</button><button type="button" class="tp-a cx" id="tpCx">Cancelar</button><button type="button" class="tp-a ok" id="tpOk">OK</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  const H=ov.querySelector('#tpH'), M=ov.querySelector('#tpM'), disp=ov.querySelector('#tpDisp');
+  for(let h=0;h<24;h++) H.insertAdjacentHTML('beforeend',`<button type="button" class="tp-b" data-h="${h}">${p2(h)}</button>`);
+  for(let m=0;m<60;m+=5) M.insertAdjacentHTML('beforeend',`<button type="button" class="tp-b" data-m="${m}">${p2(m)}</button>`);
+  let cur=null, hh=null, mm=null, dd='', openedAt=0;
+  const today=()=>{const d=new Date(); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());};
+  const yest=()=>{const d=new Date(Date.now()-864e5); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());};
+  const isDT=el=>el&&el.type==='datetime-local';
+  function paint(){
+    disp.textContent=(hh==null?'--':p2(hh))+':'+(mm==null?'--':p2(mm));
+    H.querySelectorAll('.tp-b').forEach(b=>b.classList.toggle('on',+b.dataset.h===hh));
+    M.querySelectorAll('.tp-b').forEach(b=>b.classList.toggle('on',+b.dataset.m===mm));
+    if(isDT(cur)){ ov.querySelector('#tpDate').value=dd; ov.querySelector('#tpHoje').classList.toggle('on',dd===today()); ov.querySelector('#tpOntem').classList.toggle('on',dd===yest()); }
+  }
+  function label(el){
+    let t=''; const w=el.closest('.qf,.tcell,.cell,.qc,td');
+    const l=w&&w.querySelector('label,.ql'); if(l) t=l.textContent.trim();
+    if(!t){ const td=el.closest('td'); if(td){ const tr=td.parentElement; const idx=[...tr.children].indexOf(td); const tb=tr.closest('table'); const th=tb&&tb.querySelectorAll('thead th, tr:first-child th')[idx]; if(th) t=th.textContent.trim(); } }
+    if(!t) t=el.getAttribute('aria-label')||el.placeholder||'Hora';
+    return t.replace(/\s+/g,' ').slice(0,60);
+  }
+  function open(el){
+    cur=el; openedAt=Date.now(); hh=mm=null; dd=today();
+    const v=(el.value||'').trim(); const m=v.match(/(\d{1,2}):(\d{2})/);
+    if(m){ hh=Math.min(23,+m[1]); mm=Math.min(59,+m[2]); }
+    const dm=v.match(/^(\d{4}-\d{2}-\d{2})T/); if(dm) dd=dm[1];
+    ov.querySelector('#tpTitle').textContent=label(el);
+    ov.querySelector('#tpDtRow').style.display=isDT(el)?'flex':'none';
+    paint(); ov.classList.add('show');
+  }
+  function close(){ ov.classList.remove('show'); cur=null; }
+  function commit(){
+    if(!cur) return;
+    if(hh==null) hh=new Date().getHours();
+    if(mm==null) mm=0;
+    const t=p2(hh)+':'+p2(mm);
+    const v=isDT(cur)?(dd||today())+'T'+t:t;
+    setVal(cur,v); close();
+  }
+  function setVal(el,v){
+    el.value=v;
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+    el.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  H.addEventListener('click',e=>{const b=e.target.closest('[data-h]'); if(!b) return; hh=+b.dataset.h; if(mm==null) mm=0; paint();});
+  M.addEventListener('click',e=>{const b=e.target.closest('[data-m]'); if(!b) return; mm=+b.dataset.m; if(hh==null){ paint(); return; } paint(); commit();});
+  ov.querySelector('.tp-fine').addEventListener('click',e=>{
+    const b=e.target.closest('[data-d]'); if(!b) return;
+    if(hh==null){ const n=new Date(); hh=n.getHours(); mm=n.getMinutes(); }
+    let tot=hh*60+(mm||0)+(+b.dataset.d); tot=((tot%1440)+1440)%1440; hh=Math.floor(tot/60); mm=tot%60; paint();
+  });
+  ov.querySelector('#tpNow').onclick=()=>{ const n=new Date(); hh=n.getHours(); mm=n.getMinutes(); dd=today(); commit(); };
+  ov.querySelector('#tpOk').onclick=commit;
+  ov.querySelector('#tpCx').onclick=close;
+  ov.querySelector('#tpClr').onclick=()=>{ if(!cur) return; if((cur.value||'').trim() && !confirm('Apagar esta hora?')) return; setVal(cur,''); close(); };
+  ov.querySelector('#tpHoje').onclick=()=>{dd=today(); paint();};
+  ov.querySelector('#tpOntem').onclick=()=>{dd=yest(); paint();};
+  ov.querySelector('#tpDate').addEventListener('change',e=>{dd=e.target.value||dd; paint();});
+  ov.addEventListener('pointerdown',e=>{ if(e.target===ov) { e.preventDefault(); close(); } });
+  const hit=e=>{ const t=e.target; if(!t||!t.closest||ov.contains(t)) return null; const el=t.closest(SEL); return (el&&el.tagName==='INPUT'&&!el.disabled&&!el.readOnly)?el:null; };
+  document.addEventListener('pointerdown',e=>{ const el=hit(e); if(!el) return; e.preventDefault(); },true);
+  document.addEventListener('click',e=>{ const el=hit(e); if(!el) return; e.preventDefault(); e.stopPropagation(); if(Date.now()-openedAt<250) return; open(el); },true);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&ov.classList.contains('show')) close(); },true);
+  function tag(root){ (root.querySelectorAll?root.querySelectorAll(SEL):[]).forEach(i=>{ if(i.tagName==='INPUT'&&i.type==='text'&&!i.hasAttribute('inputmode')) i.setAttribute('inputmode','none'); }); }
+  tag(document);
+  new MutationObserver(ms=>{ ms.forEach(m=>m.addedNodes.forEach(n=>{ if(n.nodeType===1){ if(n.matches&&n.matches(SEL)&&n.type==='text') n.setAttribute('inputmode','none'); tag(n);} })); }).observe(document.body,{childList:true,subtree:true});
+  window.SGO_HORA={open,SEL};
+})();
+
+</script>
+<script>
+/* ===================== GOOGLE MAPS (módulo) =====================
+   Abrir no Google Maps, colar coordenadas / ligação do Google Maps, chave opcional para morada via Google. */
+(function(){
+  if(window.SGO_MAPS) return;
+  const KEY='sgo_gmaps_key';
+  const num=s=>parseFloat(String(s).replace(',','.'));
+  const ok=(a,b)=>isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180&&!(a===0&&b===0);
+  function dms(str){
+    const re=/([NSEWOL])?\s*(\d{1,3})\s*[°º:\s]\s*(\d{1,2})?\s*['′’:\s]?\s*(\d{1,2}(?:[.,]\d+)?)?\s*["″”]?\s*([NSEWOL])?/gi; return re;
+  }
+  function parse(s){
+    if(!s) return null; s=decodeURIComponent(String(s).replace(/\+/g,' ')).trim();
+    let m;
+    // ligações do Google Maps
+    if((m=s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/))&&ok(+m[1],+m[2])) return {lat:+m[1],lon:+m[2]};
+    if((m=s.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/))&&ok(+m[1],+m[2])) return {lat:+m[1],lon:+m[2]};
+    if((m=s.match(/[?&](?:q|ll|query|destination|center)=\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/))&&ok(+m[1],+m[2])) return {lat:+m[1],lon:+m[2]};
+    // graus decimais  39.2345, -8.6789   |  N 39.2345 W 8.6789
+    if((m=s.match(/^\s*(-?\d{1,2}(?:[.,]\d+)?)\s*°?\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*°?\s*$/))){ const a=num(m[1]),b=num(m[2]); if(ok(a,b)) return {lat:a,lon:b}; }
+    if((m=s.match(/([NS])\s*(\d{1,2}(?:[.,]\d+)?)\s*°?\s*[,;\s]*([EWOL])\s*(\d{1,3}(?:[.,]\d+)?)/i))){ let a=num(m[2]),b=num(m[4]); if(/s/i.test(m[1])) a=-a; if(/[wo]/i.test(m[3])) b=-b; if(ok(a,b)) return {lat:a,lon:b}; }
+    // graus, minutos, segundos  39°14'04.2"N 8°40'44.0"W   |  N 39°14'04.2" W 8°40'44.0"
+    const part=/(?:([NSEWOL])\s*)?(\d{1,3})\s*[°º]\s*(?:(\d{1,2})\s*['′’]\s*)?(?:(\d{1,2}(?:[.,]\d+)?)\s*(?:"|″|”|''|’’)\s*)?([NSEWOL])?/gi;
+    const parts=[]; let x; while((x=part.exec(s))){ if(x[1]&&x[5]){ part.lastIndex-=1; x[5]=''; } const dir=(x[1]||x[5]||'').toUpperCase(); let v=+x[2]+(x[3]?+x[3]/60:0)+(x[4]?num(x[4])/3600:0); if(dir==='S'||dir==='W'||dir==='O') v=-v; parts.push({v,dir}); }
+    if(parts.length>=2){ let a=parts[0],b=parts[1]; if(/^[EWOL]$/.test(a.dir)&&/^[NS]$/.test(b.dir)){ const t=a; a=b; b=t; } if(ok(a.v,b.v)) return {lat:a.v,lon:b.v}; }
+    // qualquer par decimal dentro de texto (ex.: "Local: 39.2345, -8.6789")
+    if((m=s.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/))&&ok(+m[1],+m[2])) return {lat:+m[1],lon:+m[2]};
+    return null;
+  }
+  const mapsUrl=(lat,lon,addr)=> (lat!=null)?`https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lon.toFixed(6)}`:(addr?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}`:'https://www.google.com/maps');
+  async function googleRev(lat,lon){
+    const k=(function(){try{return localStorage.getItem(KEY)||'';}catch(e){return '';}})(); if(!k) return null;
+    try{
+      const r=await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lon}&language=pt-PT&result_type=street_address|route|premise&key=${encodeURIComponent(k)}`);
+      const j=await r.json(); if(j.status!=='OK'||!j.results||!j.results[0]) return null;
+      const c=j.results[0].address_components||[]; const g=t=>{const x=c.find(y=>y.types.includes(t)); return x?x.long_name:'';};
+      const road=g('route'), num_=g('street_number');
+      return {street:road?(road+(num_?', '+num_:'')):'', freg:g('administrative_area_level_3')||g('sublocality_level_1')||g('sublocality')||g('locality'), conc:g('administrative_area_level_2')||g('locality')};
+    }catch(e){ return null; }
+  }
+  const st=document.createElement('style');
+  st.textContent=`
+#gmOv{position:fixed;inset:0;z-index:99998;background:rgba(10,20,35,.55);display:none;align-items:flex-end;justify-content:center}
+#gmOv.show{display:flex}
+#gmOv .gm{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto;font-family:inherit;box-shadow:0 -6px 30px rgba(0,0,0,.35)}
+#gmOv h4{margin:0 0 8px;font-size:17px;color:#12233B}
+#gmOv .gm-b{display:block;width:100%;min-height:52px;border:0;border-radius:12px;font-size:15px;font-weight:800;margin:6px 0;cursor:pointer;font-family:inherit;touch-action:manipulation}
+#gmOv .gm-b.p{background:#1F4E8C;color:#fff} #gmOv .gm-b.s{background:#EEF1F6;color:#12233B} #gmOv .gm-b.g{background:#1E7B34;color:#fff}
+#gmOv textarea{width:100%;min-height:70px;border:2px solid #d3d9e2;border-radius:12px;padding:10px;font-size:16px;font-family:inherit;box-sizing:border-box}
+#gmOv .gm-h{font-size:12.5px;color:#5b6778;margin:4px 0 8px;line-height:1.4}
+#gmOv .gm-r{font-size:14px;font-weight:700;margin:6px 0;min-height:20px}
+#gmOv input[type=text]{width:100%;border:2px solid #d3d9e2;border-radius:12px;padding:10px;font-size:15px;box-sizing:border-box}
+#gmOv details{margin-top:8px;font-size:13px} #gmOv summary{cursor:pointer;font-weight:700;color:#1F4E8C;padding:6px 0}
+.qmap{flex:none;border:0;background:#EEF1F6;border-radius:10px;width:44px;font-size:18px;cursor:pointer}
+`;
+  document.head.appendChild(st);
+  const ov=document.createElement('div'); ov.id='gmOv';
+  ov.innerHTML=`<div class="gm" role="dialog" aria-modal="true">
+   <h4>🗺️ Google Maps</h4>
+   <button type="button" class="gm-b p" id="gmOpen">🗺️ Abrir no Google Maps</button>
+   <div class="gm-h" id="gmOpenH"></div>
+   <div class="gm-h"><b>Escolher o ponto no Google Maps:</b> toque longo no local → toque nas coordenadas (no topo) para as copiar → volte aqui e cole. Também serve a ligação partilhada do Google Maps.</div>
+   <textarea id="gmTxt" placeholder="Colar aqui coordenadas (ex.: 39.2345, -8.6789) ou ligação do Google Maps"></textarea>
+   <button type="button" class="gm-b s" id="gmPaste">📋 Colar do telemóvel</button>
+   <div class="gm-r" id="gmRes"></div>
+   <button type="button" class="gm-b g" id="gmUse" disabled>✔ Usar estas coordenadas (WGS84)</button>
+   <details><summary>Morada pelo Google (opcional)</summary>
+     <div class="gm-h">Com uma chave da API Google Maps (Geocoding), a rua, a freguesia e o concelho passam a ser obtidos pelo Google. Sem chave, a app usa o OpenStreetMap.</div>
+     <input type="text" id="gmKey" placeholder="Chave da API Google Maps" autocomplete="off">
+     <button type="button" class="gm-b s" id="gmKeySave">Guardar chave</button>
+   </details>
+   <button type="button" class="gm-b s" id="gmClose">Fechar</button>
+  </div>`;
+  document.body.appendChild(ov);
+  const $=id=>ov.querySelector('#'+id); let ctx=null, found=null;
+  function check(){
+    const r=parse($('gmTxt').value); found=r;
+    $('gmRes').textContent=r?`WGS84: ${r.lat.toFixed(6)}, ${r.lon.toFixed(6)}`:($('gmTxt').value.trim()?'Não foi possível ler coordenadas deste texto. (Ligações curtas maps.app.goo.gl não funcionam sem internet — copie as coordenadas.)':'');
+    $('gmUse').disabled=!r;
+  }
+  $('gmTxt').addEventListener('input',check);
+  $('gmPaste').onclick=async()=>{ try{ const t=await navigator.clipboard.readText(); $('gmTxt').value=t; check(); }catch(e){ $('gmRes').textContent='Não foi possível aceder à área de transferência — toque na caixa e cole manualmente.'; $('gmTxt').focus(); } };
+  $('gmOpen').onclick=()=>{ const g=ctx&&ctx.get&&ctx.get(); const addr=ctx&&ctx.addr&&ctx.addr(); window.open(mapsUrl(g?g.lat:null,g?g.lon:null,addr),'_blank'); };
+  $('gmUse').onclick=()=>{ if(!found||!ctx) return; const f=found; close(); ctx.onCoords(f.lat,f.lon); };
+  $('gmClose').onclick=close;
+  $('gmKeySave').onclick=()=>{ try{ const v=$('gmKey').value.trim(); if(v) localStorage.setItem(KEY,v); else localStorage.removeItem(KEY); $('gmRes').textContent=v?'Chave guardada.':'Chave removida.'; }catch(e){} };
+  ov.addEventListener('pointerdown',e=>{ if(e.target===ov) close(); });
+  function close(){ ov.classList.remove('show'); }
+  function open(c){
+    ctx=c; found=null; $('gmTxt').value=''; $('gmRes').textContent=''; $('gmUse').disabled=true;
+    const g=c.get&&c.get(); const addr=c.addr&&c.addr();
+    $('gmOpenH').textContent=g?`Abre o Google Maps em ${g.lat.toFixed(6)}, ${g.lon.toFixed(6)} (WGS84).`:(addr?'Sem coordenadas: abre o Google Maps a pesquisar a morada preenchida.':'Abre o Google Maps para escolher o local.');
+    try{ $('gmKey').value=localStorage.getItem(KEY)||''; }catch(e){}
+    ov.classList.add('show');
+  }
+  window.SGO_MAPS={open,parse,googleRev,mapsUrl};
+})();
+/* botão 🗺️ dos campos de coordenadas dos quadros */
+document.addEventListener('click',e=>{
+  const b=e.target&&e.target.closest&&e.target.closest('.qmap'); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const w=b.parentElement; const ins=w.querySelectorAll('input'); const n=ins[0], wi=ins[1];
+  const put=(lat,lon)=>{ n.value=toDMS(lat,true); wi.value=toDMS(lon,false); [n,wi].forEach(i=>i.dispatchEvent(new Event('input',{bubbles:true}))); if(typeof showToast==='function') showToast('Coordenadas preenchidas (Google Maps)'); };
+  SGO_MAPS.open({
+    get:()=>{ const p=SGO_MAPS.parse((n.value||'')+' '+(wi.value||'')); if(p) return p; return (typeof lastLat!=='undefined'&&lastLat!=null)?{lat:lastLat,lon:lastLon}:null; },
+    addr:()=>{ const q=document.getElementById('f_estouem'); return q?q.value:''; },
+    onCoords:put
+  });
+},true);
+
+</script>
+<script>
+/* ===================== MAIÚSCULAS NAS GUIAS (módulo) =====================
+   Tudo o que se escreve nas guias de comando fica em MAIÚSCULAS. O Relatório mantém a escrita normal. */
+(function(){
+  const root=()=>document.getElementById('guidePage');
+  const SELX='input[type=text],input:not([type]),textarea';
+  const st=document.createElement('style');
+  st.textContent='#guidePage input[type=text],#guidePage textarea{text-transform:uppercase}#guidePage ::placeholder{text-transform:none}';
+  document.head.appendChild(st);
+  function up(el){
+    if(!el||!el.matches||!el.matches(SELX)) return false;
+    const g=root(); if(!g||!g.contains(el)) return false;
+    const v=el.value; if(!v) return false; const u=v.toLocaleUpperCase('pt-PT'); if(u===v) return false;
+    let s=null,e=null; try{ s=el.selectionStart; e=el.selectionEnd; }catch(_){}
+    el.value=u; try{ if(s!=null&&document.activeElement===el) el.setSelectionRange(s,e); }catch(_){}
+    return true;
+  }
+  document.addEventListener('input',e=>{ up(e.target); },true);
+  document.addEventListener('change',e=>{ up(e.target); },true);
+  function all(skipFocused){
+    const g=root(); if(!g) return; let ch=false;
+    g.querySelectorAll(SELX).forEach(el=>{ if(skipFocused&&el===document.activeElement) return; if(up(el)) ch=true; });
+    if(ch&&typeof scheduleSave==='function') scheduleSave();
+  }
+  window.SGO_CAPS={all};
+  all(false);
+  setInterval(()=>all(true),1200);
+  window.addEventListener('pagehide',()=>all(false));
+})();
 </script>
 <script>
 /* ===================== MODO LEITURA (ecrã total) — só guias de comando ===================== */
