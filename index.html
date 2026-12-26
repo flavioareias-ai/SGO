@@ -1426,12 +1426,12 @@ const GUIDES = [
       [{k:'toggle',id:'a_t_tunel',label:'Em túnel'},{k:'toggle',id:'a_t_mp',label:'Suspeita de matérias perigosas'}],
       [{k:'toggleText',id:'a_outra',label:'Outro tipo'}],
     ]},
-    {tab:'VEJO', cls:'c-vejo', title:'Veículos Envolvidos', rows:[
-      [{k:'toggle',id:'a_v_ligp',label:'Ligeiro passageiros'},{k:'toggle',id:'a_v_ligm',label:'Ligeiro mercadorias'}],
-      [{k:'toggle',id:'a_v_pesp',label:'Pesado passageiros'},{k:'toggle',id:'a_v_pesm',label:'Pesado mercadorias'}],
-      [{k:'toggle',id:'a_v_moto',label:'Motociclo / ciclomotor'},{k:'toggle',id:'a_v_bici',label:'Bicicleta / trotinete'}],
-      [{k:'toggle',id:'a_v_agri',label:'Máquina agrícola / obras'}],
-      [{k:'toggleText',id:'a_despiste',label:'Outro veículo'},{k:'text',id:'a_nveic',label:'Nº de veículos'}],
+    {tab:'VEJO', cls:'c-vejo', title:'Veículos Envolvidos', total:{label:'Total de veículos',grp:'aveic'}, rows:[
+      [{k:'counter',grp:'aveic',id:'a_v_ligp',label:'Ligeiro passageiros'},{k:'counter',grp:'aveic',id:'a_v_ligm',label:'Ligeiro mercadorias'}],
+      [{k:'counter',grp:'aveic',id:'a_v_pesp',label:'Pesado passageiros'},{k:'counter',grp:'aveic',id:'a_v_pesm',label:'Pesado mercadorias'}],
+      [{k:'counter',grp:'aveic',id:'a_v_moto',label:'Motociclo / ciclomotor'},{k:'counter',grp:'aveic',id:'a_v_bici',label:'Bicicleta / trotinete'}],
+      [{k:'counter',grp:'aveic',id:'a_v_agri',label:'Máquina agrícola / obras'},{k:'counter',grp:'aveic',id:'a_v_outro',label:'Outro veículo'}],
+      [{k:'text',id:'a_despiste_txt',label:'Outro veículo — descrever'}],
     ]},
     {tab:'VEJO', cls:'c-vejo', title:'Colisão · Tipo de Impacto', rows:[
       [{k:'toggle',id:'a_i_front',label:'Frontal'},{k:'toggle',id:'a_i_tras',label:'Traseira'}],
