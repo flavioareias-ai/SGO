@@ -342,6 +342,7 @@ textarea{min-height:110px; line-height:1.4; overflow:hidden; resize:none;}
 .g-vstrip .g-lab{background:#B22222; color:#fff;}
 .g-vstrip .cnt{display:flex; flex:1; align-items:center; justify-content:space-around; font-size:14px; font-weight:700; padding:6px;}
 .g-vstrip .cnt b{font-size:20px; margin-left:6px;}
+.g-anim{min-height:0 !important;} .g-anim .g-side,.g-anim .g-lab{padding-top:3px !important;padding-bottom:3px !important;font-size:12px !important;} .g-anim .cnt{padding:2px !important;font-size:12px !important;} .g-anim .cnt b{font-size:15px !important;}
 .mt-band{background:#274A7C; color:#fff; text-align:center; font-weight:800; font-size:15px; padding:6px; border:2px solid #111; border-bottom:0;}
 .m-row{display:flex; border:2px solid #111; border-top:0; min-height:32px;}
 .m-row > div{padding:6px 8px; font-size:14px; border-right:1.5px solid #111; min-width:0; word-break:break-word; display:flex; align-items:center;}
@@ -1326,10 +1327,10 @@ const GUIDES = [
   id:'estrutural', name:'Incêndios Estruturais', color:'var(--red)',
   sections:[
     {tab:'VEJO', cls:'c-vejo', title:'Incêndio', rows:[
-      [{k:'toggleTime',id:'e_ativo',label:'Activo (Curso)'}],
-      [{k:'toggleTime',id:'e_rescaldo',label:'Rescaldo (Conclusão)'}],
-      [{k:'toggleTime',id:'e_dominado',label:'Dominado (Resolução)'}],
-      [{k:'toggleTime',id:'e_extinto',label:'Extinto (Finalizado)'}],
+      [{k:'toggleTime',id:'e_ativo',label:'Ativo'}],
+      [{k:'toggleTime',id:'e_dominado',label:'Resolução'}],
+      [{k:'toggleTime',id:'e_rescaldo',label:'Conclusão'}],
+      [{k:'toggleTime',id:'e_extinto',label:'Finalizado'}],
       [{k:'toggle',id:'e_fogovista',label:'Fogo à vista'},{k:'toggle',id:'e_semfogo',label:'Sem fogo à vista'}],
     ]},
     {tab:'VEJO', cls:'c-vejo', title:'Em', rows:[
@@ -1525,10 +1526,10 @@ const GUIDES = [
   id:'florestal', name:'Incêndios Florestais', color:'#2E7D4F',
   sections:[
     {tab:'VEJO', cls:'c-vejo', title:'Incêndio', rows:[
-      [{k:'toggleTime',id:'f_curso',label:'Curso (Activo)'}],
-      [{k:'toggleTime',id:'f_conclusao',label:'Conclusão (Rescaldo)'}],
-      [{k:'toggleTime',id:'f_resolucao',label:'Resolução (Dominado)'}],
-      [{k:'toggleTime',id:'f_finalizado',label:'Finalizado (Extinto)'}],
+      [{k:'toggleTime',id:'f_curso',label:'Ativo'}],
+      [{k:'toggleTime',id:'f_resolucao',label:'Resolução'}],
+      [{k:'toggleTime',id:'f_conclusao',label:'Conclusão'}],
+      [{k:'toggleTime',id:'f_finalizado',label:'Finalizado'}],
       [{k:'toggle',id:'f_fraca',label:'Fraca Intensidade'},{k:'toggle',id:'f_muita',label:'Muita Intensidade'}],
     ]},
     {tab:'VEJO', cls:'c-vejo', title:'Em', rows:[
@@ -1813,6 +1814,8 @@ function buildCommonVit(){
     [{k:'counter',id:'vc_ilesos',label:'Ilesos',grp:'vc'},{k:'counter',id:'vc_leves',label:'Feridos leves',grp:'vc'}],
     [{k:'counter',id:'vc_graves',label:'Feridos graves',grp:'vc'},{k:'counter',id:'vc_mortos',label:'Mortos',grp:'vc'}],
     [{k:'counter',id:'vc_desap',label:'Desaparecidos',grp:'vc'}],
+    [{k:'counter',id:'vc_an_ilesos',label:'🐾 Animais ilesos',grp:'vca'},{k:'counter',id:'vc_an_feridos',label:'🐾 Animais feridos',grp:'vca'}],
+    [{k:'counter',id:'vc_an_mortos',label:'🐾 Animais mortos',grp:'vca'}],
   ], total:{grp:'vc', label:'Total de pessoas envolvidas'}};
   const host = document.getElementById('commonVit');
   host.innerHTML = sectionHTML(sec);
@@ -1958,7 +1961,10 @@ function vitSentence(){
   if(c.I) p.push(`${c.I} ileso${c.I>1?'s':''}`);
   if(!p.length){ const n=[...document.querySelectorAll('#vitimasBody tr')].filter(tr=>[...tr.querySelectorAll('input[type=text]')].some(i=>i.value.trim())).length;
     if(n) return `Quadro de Vítimas com ${n} registo${n>1?'s':''} nominal${n>1?'is':''} (sem contagem por estado).`; }
-  return p.length ? `Vítimas: ${p.join(', ')}.` : 'Não foram registadas vítimas.';
+  const an=[]; const ai=vcVal('vc_an_ilesos'), af=vcVal('vc_an_feridos'), am=vcVal('vc_an_mortos');
+  if(ai) an.push(`${ai} ileso${ai>1?'s':''}`); if(af) an.push(`${af} ferido${af>1?'s':''}`); if(am) an.push(`${am} morto${am>1?'s':''}`);
+  const sa=an.length?` Animais: ${an.join(', ')}.`:'';
+  return p.length ? `Vítimas: ${p.join(', ')}.${sa}` : (sa?`Não foram registadas vítimas humanas.${sa}`:'Não foram registadas vítimas.');
 }
 function wxSentence(){
   const p=[]; const w=val('wx_wind'), wd=val('wx_winddir'), t=val('wx_temp'), h=val('wx_hr'), pr=val('wx_precip'), sk=val('wx_sky');
@@ -2041,7 +2047,7 @@ function stepDefs0(){
     {k:'Faço',els:all('FAÇO'),done:'sec'},
     {k:'Peço',els:all('PEÇO'),done:'sec'},
     {k:'Meios',els:one('secMeios'),done:()=>meiosData().length>0},
-    {k:'Vítimas',els:one('secVit'),done:()=>vitInjuredTotal()+vcVal('vc_ilesos')>0},
+    {k:'Vítimas',els:one('secVit'),done:()=>vitInjuredTotal()+vcVal('vc_ilesos')+vcVal('vc_an_ilesos')+vcVal('vc_an_feridos')+vcVal('vc_an_mortos')>0},
     {k:'Meteo',els:one('secWx'),done:()=>!!(val('wx_wind')||val('wx_temp'))},
     {k:'COS',els:one('secCos'),done:()=>!!val('f_cosnome')},
   ].filter(x=>x.els.length).sort((x,y)=>0);
@@ -2471,7 +2477,7 @@ function guideDoc(){
   </div></div>`));
   let lastTab='ESTOU';
   const cV=vitCounts();
-  const vitBlock=()=>B(`<div class="g-sec g-vstrip"><div class="g-side" style="background:#B22222;color:#fff">VÍTIMAS</div><div class="g-lab">Quantificar</div><div class="cnt"><span>Ilesos<b>${cV.I}</b></span><span>Leves<b>${cV.L}</b></span><span>Graves<b>${cV.G}</b></span><span>Mortos<b>${cV.M}</b></span><span>Desap.<b>${cV.D}</b></span></div></div>`);
+  const vitBlock=()=>B(`<div class="g-sec g-vstrip"><div class="g-side" style="background:#B22222;color:#fff">VÍTIMAS</div><div class="g-lab">Quantificar</div><div class="cnt"><span>Ilesos<b>${cV.I}</b></span><span>Leves<b>${cV.L}</b></span><span>Graves<b>${cV.G}</b></span><span>Mortos<b>${cV.M}</b></span><span>Desap.<b>${cV.D}</b></span></div></div><div class="g-sec g-vstrip g-anim" style="margin-top:-2px"><div class="g-side" style="background:#7A4A1A;color:#fff">ANIMAIS</div><div class="g-lab" style="background:#7A4A1A">Quantificar</div><div class="cnt"><span>Ilesos<b>${vcVal('vc_an_ilesos')}</b></span><span>Feridos<b>${vcVal('vc_an_feridos')}</b></span><span>Mortos<b>${vcVal('vc_an_mortos')}</b></span></div></div>`);
   const vitEarly=(g.id==='acidente'); let vitDone=false;
   secs.forEach(sec=>{
     if(vitEarly && !vitDone && sec.tab!=='VEJO'){ blocks.push(vitBlock()); vitDone=true; }
