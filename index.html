@@ -405,6 +405,12 @@ table.vt td.l{text-align:left;} table.vt .xl{color:#1E8A4C; font-weight:900; fon
 .tab.c-cos{background:var(--yellow); color:#5B4B00;}
 .tab.c-wx{background:var(--sky);}
 .tab.c-air{background:#7A5CC2;}
+.tab.c-prot{background:#E8730C;} .sec-prot{--accent:#E8730C;}
+.prot-head{margin:14px 0 8px;padding:12px 14px;border-radius:12px;background:#1F2328;color:#fff;} .prot-head b{display:block;font-size:17px;} .prot-head span{font-size:12px;opacity:.8;}
+.prot-obj{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#FBE3CC;color:#9A2B12;font-weight:700;font-size:13px;font-style:italic;text-align:center;}
+.g-prot .g-cell{min-height:26px;} .g-prot .g-clab{padding:2px 8px;font-size:12px;} .g-prot .g-box{font-size:17px;width:30px;}
+.prot-sub{margin:6px 0 2px;font-size:12px;font-weight:800;color:#9A2B12;}
+.prot-foot{margin-top:8px;padding:10px;border-radius:10px;background:#1F2328;color:#fff;font-weight:700;font-size:13px;text-align:center;} .prot-foot b{color:#F39A2B;}
 
 /* ---------- Data tables (Meios / Vítimas) ---------- */
 .datatable-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:8px; -webkit-overflow-scrolling:touch;}
@@ -720,6 +726,7 @@ table.datatable .rownum{font-weight:800; color:var(--ink-soft); background:#F7F5
         </div>
       </div>
     </div>
+    <div id="protResgate" style="display:none;"></div>
    </div>
 
    <!-- Quadro de Vítimas page -->
@@ -1707,11 +1714,44 @@ function bindCounters(root){
 #guidePage.acid-layout #secWx{order:6}
 #guidePage.acid-layout #secCos{order:7}
 #guidePage.acid-layout .rv-end{order:8}`; document.head.appendChild(s); })();
+
+/* ---- Protocolo operacional de resgate (fim da guia de Resgate) ---- */
+const PROTOCOLO = [
+  {n:1, t:'Reconhecimento', items:['Recolha de informação','Análise e processamento','Identificação de perigos','Avaliação do risco','Implementação de medidas preventivas'], obj:'Definir a situação e controlar os riscos iniciais.'},
+  {n:2, t:'Acesso à vítima', items:['Escolha de pontos de ancoragem','Chegada à vítima','Recolha de informação','Proposta de evacuação','Início dos primeiros socorros'], obj:'Chegar em segurança, avaliar e estabilizar.'},
+  {n:3, t:'Pré-resgate', items:['Apresentação da estratégia','Elaboração do plano de ação','Desconstrução do plano','Atribuição de tarefas','Procurar feedback'], obj:'Transformar a estratégia em plano operacional.'},
+  {n:4, t:'Resgate', sub:'Antes da carga e em carga', items:['Escolha dos pontos de ancoragem','Equalização de forças nas placas de multiplicação','Montagem do sistema anti-retorno e SOS','Montagem de tripé, desvios e afastadores','CHECK e DOUBLE CHECK do sistema'], obj:'Preparação da vítima, evacuação e transporte para o hospital.'},
+  {n:5, t:'Pós-resgate', items:['Dificuldades individuais','Soluções encontradas','Propostas futuras','Arrumos do equipamento','Necessidades formativas'], obj:'Aprender, melhorar e preparar futuras intervenções.'},
+];
+function buildProtocolo(){
+  const host=document.getElementById('protResgate'); if(!host) return;
+  let html='<div class="prot-head"><b>Protocolo Operacional de Resgate</b><span>Cinco fases, cinco subfases</span></div>';
+  PROTOCOLO.forEach(f=>{
+    const rows=[[{k:'toggle',id:`rp_f${f.n}`,label:`Fase ${f.n} concluída`}]].concat(f.items.map((x,i)=>[{k:'toggle',id:`rp_f${f.n}_${i+1}`,label:x}]));
+    const sec={tab:'PROTOCOLO',cls:'c-prot',title:`${f.n}. ${f.t}`,rows};
+    let s=sectionHTML(sec);
+    s=s.replace('</div></div>', '</div></div>'); // no-op, keep structure
+    const i=s.lastIndexOf('</div>\n  </div>'); 
+    html+=s.replace(/<div class="body"><h3>([^<]*)<\/h3>/, `<div class="body"><h3>$1</h3>${f.sub?`<div class="prot-sub">${f.sub}</div>`:''}`).replace(/<\/div>\s*<\/div>\s*$/, `<div class="prot-obj">${f.obj}</div></div></div>`);
+  });
+  html+='<div class="prot-foot"><b>Objetivo:</b> reconhecer, aceder, planear, resgatar e aprender</div>';
+  host.innerHTML=html; bindToggles(host);
+}
+function protocoloData(){
+  return PROTOCOLO.map(f=>({n:f.n,t:f.t,sub:f.sub,obj:f.obj,done:_autOn(`rp_f${f.n}`),items:f.items.map((x,i)=>({label:x,on:_autOn(`rp_f${f.n}_${i+1}`)}))}));
+}
+function protocoloAny(){ return protocoloData().some(f=>f.done||f.items.some(i=>i.on)); }
+function protocoloText(){
+  if(currentGuide!=='resgate') return '';
+  const fs=protocoloData().filter(f=>f.done||f.items.some(i=>i.on)); if(!fs.length) return '';
+  return 'Protocolo operacional de resgate:\n'+fs.map(f=>`- ${f.n}. ${f.t}${f.done?' (concluída)':''}: ${f.items.filter(i=>i.on).map(i=>i.label).join('; ')||'sem subfases assinaladas'}.`).join('\n');
+}
 function showGuide(id){
   const gp=document.getElementById('guidePage'); if(gp) gp.classList.toggle('acid-layout', id==='acidente');
   document.querySelectorAll('#guideBody > .guide-instance').forEach(d=>{
     d.style.display = (d.id === 'gb_'+id) ? '' : 'none';
   });
+  const prEl=document.getElementById('protResgate'); if(prEl) prEl.style.display = (id==='resgate')?'':'none';
   const g = GUIDES.find(x=>x.id===id);
   document.getElementById('guideTitle').textContent = g.name;
 }
@@ -2000,6 +2040,7 @@ function buildReportTexts(){
   const faco=listByTab(secs,'FAÇO'); if(faco.length) a+='Foram desenvolvidas as seguintes ações:\n'+faco.map(x=>'- '+x.parts.join('; ')+'.').join('\n');
   const mr=meiosData().filter(m=>m.meio);
   if(mr.length) a+=(a?'\n\n':'')+`Estiveram empenhados no teatro de operações ${mr.length} meio${mr.length>1?'s':''}: ${mr.map(m=>m.meio+(m.hora?` (às ${m.hora})`:'')).join(', ')}.`;
+  const prt=protocoloText(); if(prt) a+=(a?'\n\n':'')+prt;
   const peco=listByTab(secs,'PEÇO'); if(peco.length) a+=(a?'\n\n':'')+'Foram solicitados os seguintes meios:\n'+peco.map(x=>'- '+x.parts.join('; ')+'.').join('\n');
   let fim=''; secs.forEach(sec=>sec.items.forEach(it=>{ if(it.kind==='toggleTime' && it.on && it.time && /Final|Extinto/i.test(it.label)) fim=it.time; }));
   if(fim) a+=(a?'\n\n':'')+`Os trabalhos foram dados por concluídos às ${fim}.`;
@@ -2050,6 +2091,7 @@ function stepDefs0(){
     {k:'Vítimas',els:one('secVit'),done:()=>vitInjuredTotal()+vcVal('vc_ilesos')+vcVal('vc_an_ilesos')+vcVal('vc_an_feridos')+vcVal('vc_an_mortos')>0},
     {k:'Meteo',els:one('secWx'),done:()=>!!(val('wx_wind')||val('wx_temp'))},
     {k:'COS',els:one('secCos'),done:()=>!!val('f_cosnome')},
+    {k:'Protocolo',els:(currentGuide==='resgate'?one('protResgate'):[]),done:()=>protocoloAny()},
   ].filter(x=>x.els.length).sort((x,y)=>0);
 }
 function stepOrder(arr){
@@ -2117,6 +2159,7 @@ document.getElementById('btnAddVitima').onclick = addVitimaRow;
 initTables();
 buildGuideBodies();
 buildCommonVit();
+buildProtocolo();
 
 function renderAll(){
   renderTabs();
@@ -2496,6 +2539,13 @@ function guideDoc(){
   const sg=sigData();
   blocks.push(B(`<div class="g-sec g-cos"><div class="g-lab">Assumo COS</div><div class="cosv"><span>${esc(val('f_cosnome'))||'&nbsp;'}</span>${sg?`<img src="${sg}">`:''}</div></div>`,{keep:true}));
   blocks.push(B('<div class="g-bar">Prossigo com o reconhecimento!</div>'));
+  if(g.id==='resgate'){
+    blocks.push(B('<div class="g-bar" style="background:#1F2328;color:#fff;margin-top:10px">PROTOCOLO OPERACIONAL DE RESGATE<div style="font-size:11px;font-weight:600;margin-top:2px"><span style="color:#F39A2B">Objetivo:</span> reconhecer, aceder, planear, resgatar e aprender</div></div>',{keep:true}));
+    protocoloData().forEach(f=>{
+      const col=['#F39A2B','#111']; const rowsH=[{label:`Fase ${f.n} concluída`,on:f.done}].concat(f.items).map(it=>`<div class="g-row"><div class="g-cell${it.on?' on':''}"><span class="g-box">${it.on?'✕':''}</span><span class="g-clab" style="background:#FBE3CC;color:#111">${esc(it.label)}</span></div></div>`).join('');
+      blocks.push(B(`<div class="g-sec g-prot"><div class="g-side" style="background:#E8730C;color:#fff;font-size:20px">${f.n}</div><div class="g-lab" style="background:#E8730C;color:#fff"><div>${esc(f.t)}${f.sub?`<div style="font-weight:600;font-size:10px;margin-top:3px">${esc(f.sub)}</div>`:''}</div></div><div class="g-rows">${rowsH}<div class="g-row"><div class="g-cell"><span class="g-clab" style="background:#fff;color:#9A2B12;font-style:italic;justify-content:center">${esc(f.obj)}</span></div></div></div></div>`,{keep:true}));
+    });
+  }
   return {title:'Guia de Comando', land:false, blocks};
 }
 
@@ -2850,6 +2900,19 @@ function grpTot(s,k,n,rows){ let veic=0,oper=0; const v=(s&&s.v)||{};
 }
 const HM=[]; for(let h=7;h<21;h++){ for(let m=0;m<60;m+=15) HM.push(pad2(h)+':'+pad2(m)); }
 const QUADROS=[
+ {id:'rececao',title:'Receção da Ocorrência',sub:'Informação da central · saída para o local',icon:'📞',color:'#0F6B4F',model:'Ficha de receção',resp:'Chefe de Equipa',land:false,sections:[
+   {type:'fields',t:'Alerta',cols:3,items:[ f('ocorr','Oc. Nº (central)'), f('data','Data',{kind:'date',auto:'hoje'}), f('halerta','Hora do alerta',{kind:'time'}), f('origem','Origem do pedido',{kind:'sel',opts:['CSRLT','CODU','112','PSP','GNR','Particular','CSBS']}), f('recebido','Recebido por'), f('canal','Canal / frequência de rádio') ]},
+   {type:'checks',t:'Tipo de ocorrência',items:[ f('t_iurb','Incêndio urbano'), f('t_iind','Incêndio industrial'), f('t_iflor','Incêndio florestal'), f('t_acid','Acidente rodoviário'), f('t_salv','Salvamento / resgate'), f('t_mp','Matérias perigosas'), f('t_arv','Queda de árvore / inundação'), f('t_pem','Assistência a pessoas'), f('t_porta','Abertura de porta'), f('t_outro','Outro tipo') ]},
+   {type:'fields',t:'Local',cols:4,items:[ f('local','Morada / local',{span:2}), f('freguesia','Freguesia'), f('concelho','Concelho'), f('refer','Ponto de referência',{span:2}), f('coords','Coordenadas (WGS84)',{kind:'coords',span:2}), f('acessos','Acessos / condições de acesso',{kind:'ta',span:4}) ]},
+   {type:'actions',items:[ {l:'🗺️ Ir para a morada no Google Maps',fn:'recNav'} ]},
+   {type:'fields',t:'Informação da central',cols:4,items:[ f('descr','Situação comunicada',{kind:'ta',span:4}), f('nvit','N.º de vítimas',{kind:'num'}), f('vitest','Estado / situação das vítimas'), f('alert_nome','Alertante — nome'), f('alert_tel','Alertante — contacto') ]},
+   {type:'checks',t:'Perigos referidos',items:[ f('p_fogo','Fogo visível'), f('p_fumo','Fumo'), f('p_presas','Pessoas presas'), f('p_gas','Gás'), f('p_elet','Eletricidade'), f('p_mp','Matérias perigosas'), f('p_prop','Risco de propagação'), f('p_estr','Risco de colapso') ]},
+   {type:'fields',t:'Meios acionados',cols:4,items:[ f('viatura','Viaturas acionadas',{span:4}), f('qbomb','N.º de bombeiros',{kind:'num'}), f('hsaida','Hora de saída do quartel',{kind:'time'}), f('hcheg','Hora de chegada ao local',{kind:'time'}) ]},
+   {type:'actions',items:[ {l:'🚒 Usar os meios do TO como viaturas',fn:'cobMeios'} ]},
+   {type:'checks',t:'Outras entidades alertadas',items:[ f('e_inem','INEM'), f('e_gnr','GNR'), f('e_psp','PSP'), f('e_pcm','Proteção Civil Municipal'), f('e_cm','Câmara Municipal'), f('e_edp','EDP / eletricidade'), f('e_gas','Gás'), f('e_agua','Águas'), f('e_outra','Outra entidade') ]},
+   {type:'fields',t:'Observações',cols:1,items:[ f('obs','Notas',{kind:'ta'}) ]},
+   {type:'actions',items:[ {l:'📋 Passar estes dados para a Guia de Comando',fn:'recToGuia'} ]}
+ ]},
  {id:'plano_tatico',title:'Plano Tático',sub:'Comandante de Setor · incêndios florestais',icon:'🎯',color:'#D50000',model:'SGO Mod. CS 01',resp:'Comandante de Setor',land:true,sections:[
    {type:'fields',t:'Identificação',cols:4,items:[ f('ocorr','Ocorrência',{auto:'ocorr'}), f('setor','Setor',{kind:'sel',opts:SET}), f('cmdt','CMDT Setor'), f('ativ','Ativação do setor',{kind:'dt'}) ]},
    {type:'fields',t:'Missão atribuída',cols:3,items:[ f('carac','Características especiais do setor',{kind:'ta',span:2}), f('missao_h','Às (data/hora)',{kind:'dt'}), f('missao','Missão atribuída',{kind:'ta',span:3}) ]},
@@ -3141,6 +3204,17 @@ function gpsFill(btn,id){
   navigator.geolocation.getCurrentPosition(p=>{ lastLat=p.coords.latitude; lastLon=p.coords.longitude; put(lastLat,lastLon); toast('Coordenadas preenchidas'); },()=>{ if(cached){ put(cached[0],cached[1]); toast('Sem GPS — usada a última posição obtida'); } else toast('Não foi possível obter o GPS — use 🗺️ Google Maps'); },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
 const ACT={
+  recNav(id){ const v=st(id).v; const addr=[v.local,v.freguesia,v.concelho].map(x=>(x||'').trim()).filter(Boolean);
+    let dest='';
+    if(addr.length) dest=addr.join(', ')+', Portugal';
+    else { const p=(window.SGO_MAPS&&SGO_MAPS.parse)?SGO_MAPS.parse((v.coordsN||'')+' '+(v.coordsW||'')):null; if(p) dest=p.lat+','+p.lon; }
+    if(!dest){ toast('Escreva a rua e a localidade (ou as coordenadas)'); return; }
+    const url='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(dest);
+    const w=window.open(url,'_blank'); if(!w) location.href=url; },
+  recToGuia(id){ const v=st(id).v; const set=(fid,val_)=>{ const e=document.getElementById(fid); if(!e||!val_) return false; if(e.value && e.value.trim() && e.value.trim()!==String(val_).trim()) return 'skip'; e.value=val_; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); return true; };
+    const r=[set('f_ocorr',v.ocorr),set('f_estouem',v.local),set('f_freguesia',v.freguesia),set('f_concelho',v.concelho),set('f_canal',v.canal),set('f_coordN',v.coordsN),set('f_coordW',v.coordsW)];
+    if(!r.some(x=>x===true||x==='skip')){ toast('Preencha primeiro a ocorrência, o local ou as coordenadas'); return; }
+    toast(r.includes('skip')?'Dados passados (campos já preenchidos na guia foram mantidos)':'Dados passados para a Guia de Comando'); save(); },
   cobMeios(id){ const m=meiosData(); const nm=[...new Set(m.map(x=>(x.meio||'').trim()).filter(Boolean))]; if(!nm.length){ toast('A guia ainda não tem meios'); return; } st(id).v.viatura=nm.join(' + '); save(); reRender(id); toast('Viaturas preenchidas'); },
   importMeios(id){ const m=meiosData(); if(!m.length){ toast('A guia ainda não tem meios'); return; }
     const rows=rowsOf(id,'meios'); let add=0;
@@ -4430,6 +4504,9 @@ GUIDES.forEach(g=>{
   b.onclick=()=>{ currentMode='guide'; currentGuide=g.id; renderAll(); closeSheets(); window.scrollTo({top:0}); };
   L.appendChild(b); chips[g.id]=b;
 });
+const recChip=document.createElement('button'); recChip.type='button'; recChip.className='gchip'; recChip.style.setProperty('--gc','#0F6B4F'); recChip.title='Receção da Ocorrência'; recChip.innerHTML='<span class="gd"></span>📞 Receção';
+recChip.onclick=()=>{ $('navQuadros').click(); const c=document.querySelector('button.qcard[data-q=rececao]'); if(c) c.click(); closeSheets(); window.scrollTo({top:0}); };
+L.insertBefore(recChip,L.firstChild); chips.rececao=recChip;
 const mkR=(key,label,cls,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className='gchip alt '+cls; b.textContent=label; b.onclick=fn; R.appendChild(b); chips[key]=b; };
 mkR('quadros','🗂 Quadros','q',()=>{ $('navQuadros').click(); });
 mkR('notas','📓 Notas','n',()=>{ const c=document.querySelector('.npick'); if(c) c.click(); });
@@ -4437,7 +4514,9 @@ const _ra=renderAll;
 renderAll=function(){
   _ra();
   GUIDES.forEach(g=>{ const c=chips[g.id]; c.classList.toggle('on',currentMode==='guide'&&currentGuide===g.id); c.classList.toggle('ctx',(currentMode==='relatorio'||currentMode==='vitimas')&&currentGuide===g.id); });
-  chips.quadros.classList.toggle('on',currentMode==='quadros'); chips.notas.classList.toggle('on',currentMode==='notas');
+  const inRec=currentMode==='quadros'&&$('gsLabel').textContent==='Receção da Ocorrência';
+  chips.rececao.classList.toggle('on',inRec);
+  chips.quadros.classList.toggle('on',currentMode==='quadros'&&!inRec); chips.notas.classList.toggle('on',currentMode==='notas');
   const a=L.querySelector('.on')||L.querySelector('.ctx');
   if(!a) L.scrollTo({left:0});
   if(a){ const x=a.offsetLeft-L.offsetLeft-(L.clientWidth-a.offsetWidth)/2; L.scrollTo({left:Math.max(0,x),behavior:'auto'}); }
